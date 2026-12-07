@@ -1,3 +1,4 @@
+import { istDefekt } from "../lib/ablaufInfo";
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useSprache } from "../lib/SpracheContext";
@@ -427,6 +428,7 @@ export default function DongleVerwaltung({ kundeId, organisationId }: DongleVerw
                           {txt.buildLabel} {laufzeit.aktuelle_engine_build}
                         </span>
                       )}
+                      {!istDefekt(laufzeit.status) && (
                       <button
                         onClick={() => renewalBezahltUmschalten(laufzeit.id, laufzeit.renewal_bezahlt)}
                         title={txt.renewalBezahltHinweis}
@@ -438,6 +440,7 @@ export default function DongleVerwaltung({ kundeId, organisationId }: DongleVerw
                       >
                         {laufzeit.renewal_bezahlt ? txt.renewalBezahlt : txt.renewalOffen}
                       </button>
+                      )}
                       <button
                         onClick={() => historieUmschalten(laufzeit.id)}
                         className="shrink-0 text-xs text-[var(--text-faint)] hover:text-[var(--akzent)]"

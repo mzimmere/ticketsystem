@@ -13,7 +13,7 @@ import { importFarbe, alterInTagen, type ImportStand } from "../lib/importAlter"
 import { zuletztText } from "../lib/zeitText";
 import LeerHinweis from "./LeerHinweis";
 import { softwareStil } from "../lib/softwareStil";
-import { ablaufInfo } from "../lib/ablaufInfo";
+import { ablaufInfo, istDefekt } from "../lib/ablaufInfo";
 import AutoRenewalImport from "./AutoRenewalImport";
 import { sucheTrifft } from "../lib/suche";
 import { lizenzListeExportieren, tagAlsDatumFuerExcel } from "../lib/lizenzExport";
@@ -126,6 +126,7 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
   const [vertragUebersichtSuche, setVertragUebersichtSuche] = useState("");
   const [vertragUebersichtAlleAnzeigen, setVertragUebersichtAlleAnzeigen] = useState(false);
   const [buildFilter, setBuildFilter] = useState("");
+  const [brokenAnzeigen, setBrokenAnzeigen] = useState(false);
   const [einladungLaedt, setEinladungLaedt] = useState(false);
   const [einladungHinweis, setEinladungHinweis] = useState<string | null>(null);
   const [mailStatusByKunde, setMailStatusByKunde] = useState<Record<string, MailStatus>>({});
@@ -540,6 +541,9 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
   const vertragUebersichtGefiltert = alleVertraege
     .filter((v) => {
     if (kachelIds && !kachelIds.has(v.id)) return false;
+    // Defekte Dongles (Status Broken) sind keine Renewal-Faelle: ausgeblendet,
+    // ausser per Schalter oder wenn gezielt gesucht wird.
+    if (istDefekt(v.status) && !brokenAnzeigen && vertragUebersichtSuche.trim() === "") return false;
     if (buildFilter && v.aktuelle_engine_build !== buildFilter) return false;
     return sucheTrifft(vertragUebersichtSuche, v.lizenz_seriennummer, v.produkt_name, v.kunde?.name, v.kunde?.firmenname);
     })
@@ -1038,7 +1042,7 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
       {unterTab === "uebersicht" && (
       <div ref={vertraegeKarteRef} className="scroll-mt-4 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-4 space-y-2">
         <h3 className="text-sm font-medium text-[var(--text-strong)]">
-          {txt.alleLizenzvertraegeTemplate.replace("{n}", String(alleVertraege.length))}
+          {txt.alleLizenzvertraegeTemplate.replace("{n}", String(alleVertraege.filter((v) => brokenAnzeigen || !istDefekt(v.status)).length))}
         </h3>
         {vertragKachel && (
           <div className="flex flex-wrap items-center gap-2">
@@ -1059,6 +1063,12 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
           placeholder={txt.sucheSeriennummerProduktKunde}
           className="w-full rounded border border-[var(--border-input)] bg-[var(--bg-muted)] px-3 py-1.5 text-sm text-[var(--text-strong)]"
         />
+        {alleVertraege.some((v) => istDefekt(v.status)) && (
+          <label className="flex items-center gap-2 text-xs text-[var(--text-soft)]">
+            <input type="checkbox" checked={brokenAnzeigen} onChange={(e) => setBrokenAnzeigen(e.target.checked)} />
+            {txt.brokenAnzeigenTemplate.replace("{n}", String(alleVertraege.filter((v) => istDefekt(v.status)).length))}
+          </label>
+        )}
         {verfuegbareBuilds.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <select
@@ -1138,6 +1148,7 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
                         </span>
                       );
                     })()}
+                    {!istDefekt(v.status) && (
                     <button
                       onClick={() => renewalBezahltUmschalten(v.id, v.renewal_bezahlt)}
                       title={dongleTxt.renewalBezahltHinweis}
@@ -1151,6 +1162,7 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
                     >
                       {v.renewal_bezahlt ? dongleTxt.renewalBezahlt : dongleTxt.renewalOffen}
                     </button>
+                    )}
                     {v.auto_renewal_datum && (
                       <span
                         title={txt.autoRenewalBadgeTitel}

@@ -1,3 +1,4 @@
+import { istDefekt } from "../lib/ablaufInfo";
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { benachrichtigeMitarbeiter } from "../lib/benachrichtigungen";
@@ -23,6 +24,7 @@ interface Dongle {
 interface DongleRenewalStatus {
   dongle_id: string;
   renewal_bezahlt: boolean;
+  status: string | null;
 }
 
 interface NeuesTicketInternProps {
@@ -91,12 +93,12 @@ export default function NeuesTicketIntern({
 
     supabase
       .from("lizenz_vertraege")
-      .select("dongle_id, renewal_bezahlt")
+      .select("dongle_id, renewal_bezahlt, status")
       .eq("kunde_id", kundeId)
       .eq("renewal_bezahlt", false)
       .not("dongle_id", "is", null)
       .then(({ data }) =>
-        setDongleIdsRenewalOffen(new Set((data as DongleRenewalStatus[] ?? []).map((v) => v.dongle_id)))
+        setDongleIdsRenewalOffen(new Set((data as DongleRenewalStatus[] ?? []).filter((v) => !istDefekt(v.status)).map((v) => v.dongle_id)))
       );
   }, [kundeId]);
 

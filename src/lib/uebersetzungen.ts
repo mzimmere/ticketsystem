@@ -948,6 +948,7 @@ export interface Uebersetzung {
     beschreibungLizenzUpdateEinladungMitMax: string;
   };
   dongleLizenzVerwaltung: {
+    brokenAnzeigenTemplate: string;
     autoRenewalBadge: string;
     autoRenewalBadgeTitel: string;
     keinAutoRenewal: string;
@@ -2796,6 +2797,7 @@ const de: Uebersetzung = {
     beschreibungLizenzUpdateEinladungMitMax: "Wie oben, aber wenn zusätzlich ein neueres bereits erlaubtes Build bekannt ist.",
   },
   dongleLizenzVerwaltung: {
+    brokenAnzeigenTemplate: "Defekte Dongles (Broken) anzeigen ({n} ausgeblendet)",
     autoRenewalBadge: "Auto-Renewal {datum}",
     autoRenewalBadgeTitel: "Verlängert sich laut Auto-Renewal-Report automatisch",
     keinAutoRenewal: "Kein Auto-Renewal",
@@ -4655,6 +4657,7 @@ const en: Uebersetzung = {
     beschreibungLizenzUpdateEinladungMitMax: "Same as above, but used when a newer already-allowed build is also known.",
   },
   dongleLizenzVerwaltung: {
+    brokenAnzeigenTemplate: "Show broken dongles ({n} hidden)",
     autoRenewalBadge: "Auto-renewal {datum}",
     autoRenewalBadgeTitel: "Renews automatically according to the auto-renewal report",
     keinAutoRenewal: "No auto-renewal",

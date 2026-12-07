@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useSprache } from "../lib/SpracheContext";
 import { texte } from "../lib/uebersetzungen";
-import { ablaufInfo } from "../lib/ablaufInfo";
+import { ablaufInfo, istDefekt } from "../lib/ablaufInfo";
 import { softwareStil } from "../lib/softwareStil";
 
 export interface DetailKunde {
@@ -106,13 +106,14 @@ function VertragZeile({
             {a.farbe === "amber" && ` · ${txt.ablaufInTagenTemplate.replace("{n}", String(a.tage))}`}
           </span>
         )}
-        {onRenewalUmschalten ? (
-          <button onClick={() => onRenewalUmschalten(v.id, v.renewal_bezahlt)} title={dongleTxt.renewalBezahltHinweis} className={renewalKlasse}>
-            {v.renewal_bezahlt ? dongleTxt.renewalBezahlt : dongleTxt.renewalOffen}
-          </button>
-        ) : (
-          <span className={renewalKlasse}>{v.renewal_bezahlt ? dongleTxt.renewalBezahlt : dongleTxt.renewalOffen}</span>
-        )}
+        {!istDefekt(v.status) &&
+          (onRenewalUmschalten ? (
+            <button onClick={() => onRenewalUmschalten(v.id, v.renewal_bezahlt)} title={dongleTxt.renewalBezahltHinweis} className={renewalKlasse}>
+              {v.renewal_bezahlt ? dongleTxt.renewalBezahlt : dongleTxt.renewalOffen}
+            </button>
+          ) : (
+            <span className={renewalKlasse}>{v.renewal_bezahlt ? dongleTxt.renewalBezahlt : dongleTxt.renewalOffen}</span>
+          ))}
         {nichtVerknuepft && (
           <span className="rounded-full bg-[var(--bg-muted)] px-1.5 py-0.5 text-[0.65rem] text-[var(--text-soft)]">
             {dTxt.nichtVerknuepft}
