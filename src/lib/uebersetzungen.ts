@@ -547,6 +547,20 @@ export interface Uebersetzung {
     ausFirmaEntfernen: string;
     ausFirmaEntfernenTitle: string;
   };
+  kundenZeit: {
+    titel: string;
+    vormonat: string;
+    summe: string;
+    freiminuten: string;
+    spalteMonat: string;
+    spalteGesamt: string;
+    spalteFrei: string;
+    spalteBerechnet: string;
+    spalteOhne: string;
+    keineZeit: string;
+    laedt: string;
+    fehler: string;
+  };
   kundenListe: {
     fehlerLaden: string;
     unbenannt: string;
@@ -2395,6 +2409,20 @@ const de: Uebersetzung = {
     wiederAktivieren: "Wieder aktivieren",
     ausFirmaEntfernen: "Aus dieser Firma entfernen",
     ausFirmaEntfernenTitle: "Entfernt die Person nur aus DIESER Firma - andere Mitgliedschaften bleiben bestehen.",
+  },
+  kundenZeit: {
+    titel: "Verbrauchte Ticketzeit",
+    vormonat: "Vormonat",
+    summe: "{n} Monate",
+    freiminuten: "Freiminuten {x} von {y}",
+    spalteMonat: "Monat",
+    spalteGesamt: "Gesamt",
+    spalteFrei: "Freiminuten",
+    spalteBerechnet: "Berechnet",
+    spalteOhne: "Nicht abrechenbar",
+    keineZeit: "In den letzten 12 Monaten wurde keine Zeit erfasst.",
+    laedt: "Ticketzeit wird geladen …",
+    fehler: "Ticketzeit konnte nicht geladen werden.",
   },
   kundenListe: {
     fehlerLaden: "Kunden konnten nicht geladen werden (Details in der Browser-Konsole).",
@@ -4255,6 +4283,20 @@ const en: Uebersetzung = {
     wiederAktivieren: "Reactivate",
     ausFirmaEntfernen: "Remove from this company",
     ausFirmaEntfernenTitle: "Removes the person only from THIS company - other memberships remain.",
+  },
+  kundenZeit: {
+    titel: "Ticket time used",
+    vormonat: "Last month",
+    summe: "{n} months",
+    freiminuten: "Free minutes {x} of {y}",
+    spalteMonat: "Month",
+    spalteGesamt: "Total",
+    spalteFrei: "Free",
+    spalteBerechnet: "Billed",
+    spalteOhne: "Not billable",
+    keineZeit: "No time recorded in the last 12 months.",
+    laedt: "Loading ticket time …",
+    fehler: "Could not load ticket time.",
   },
   kundenListe: {
     fehlerLaden: "Customers could not be loaded (details in the browser console).",

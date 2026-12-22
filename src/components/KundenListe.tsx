@@ -10,6 +10,7 @@ import DongleVerwaltung from "./DongleVerwaltung";
 import KundenTodoListe from "./KundenTodoListe";
 import KundenHardware from "./KundenHardware";
 import KundenDokumente from "./KundenDokumente";
+import KundenZeit from "./KundenZeit";
 import KundenAuswahl from "./KundenAuswahl";
 import LeerZustand from "./LeerZustand";
 import { zuletztText, vonDatum, alsBesuchsZeilen, type BesuchsZeile } from "../lib/zeitText";
@@ -1027,6 +1028,10 @@ export default function KundenListe({
                         <X size={16} />
                       </button>
                     </div>
+                  </div>
+
+                  <div className="px-4 pt-3">
+                    <KundenZeit key={`zeit-${k.id}-${mergeVersion}`} kundeId={k.id} organisationId={organisationId} />
                   </div>
 
                   <div className="sticky top-0 z-10 bg-[var(--bg-surface)] px-4 py-2">
