@@ -199,13 +199,13 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
   async function ladeImportStand() {
     const { data } = await supabase
       .from("import_protokoll")
-      .select("art, erstellt_am, rueckwirkend")
+      .select("art, erstellt_am, rueckwirkend, dateiname")
       .eq("organisation_id", organisationId)
       .order("erstellt_am", { ascending: false })
       .limit(50);
     const stand: typeof importStand = {};
-    for (const z of (data as { art: "dongle" | "lizenz" | "auto_renewal"; erstellt_am: string; rueckwirkend: boolean }[]) ?? []) {
-      if (!stand[z.art]) stand[z.art] = { am: z.erstellt_am, rueckwirkend: z.rueckwirkend };
+    for (const z of (data as { art: "dongle" | "lizenz" | "auto_renewal"; erstellt_am: string; rueckwirkend: boolean; dateiname: string | null }[]) ?? []) {
+      if (!stand[z.art]) stand[z.art] = { am: z.erstellt_am, rueckwirkend: z.rueckwirkend, dateiname: z.dateiname };
     }
     setImportStand(stand);
   }
@@ -660,6 +660,7 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
       <DongleImport organisationId={organisationId} onImportiert={alleNeuLaden} />
       <AutoRenewalImport
         organisationId={organisationId}
+        stand={importStand.auto_renewal}
         onFertig={() => {
           ladeAlleVertraege();
           ladeImportStand();

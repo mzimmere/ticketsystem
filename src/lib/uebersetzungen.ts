@@ -1101,6 +1101,9 @@ export interface Uebersetzung {
     dongleHinzufuegen: string;
   };
   autoRenewal: {
+    letzterImport: string;
+    reportVom: string;
+    nochNie: string;
     label: string;
     sub: string;
     dateiWaehlen: string;
@@ -2964,6 +2967,9 @@ const de: Uebersetzung = {
     dongleHinzufuegen: "+ Dongle/Lizenz hinzufügen",
   },
   autoRenewal: {
+    letzterImport: "Letzter Import",
+    reportVom: "Report vom {d}",
+    nochNie: "Noch kein Report importiert.",
     label: "Auto-Renewal-Report abgleichen",
     sub: "exocad-Portal → Auto-Renewal-Report (.xlsx). Zeigt vorab, welche Verträge sich automatisch verlängern und welche nicht.",
     dateiWaehlen: "Report-Datei wählen …",
@@ -4838,6 +4844,9 @@ const en: Uebersetzung = {
     dongleHinzufuegen: "+ Add dongle/license",
   },
   autoRenewal: {
+    letzterImport: "Last import",
+    reportVom: "Report dated {d}",
+    nochNie: "No report imported yet.",
     label: "Reconcile auto-renewal report",
     sub: "exocad portal → auto-renewal report (.xlsx). Shows beforehand which contracts renew automatically and which do not.",
     dateiWaehlen: "Choose report file …",

@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { useSprache } from "../lib/SpracheContext";
 import { texte } from "../lib/uebersetzungen";
+import { zuletztText } from "../lib/zeitText";
+import { reportDatum, type ImportStandEintrag } from "../lib/importAlter";
 import {
   AutoRenewalFehler,
   autoRenewalAbgleichen,
@@ -11,6 +13,7 @@ import {
 
 interface AutoRenewalImportProps {
   organisationId: string;
+  stand?: ImportStandEintrag;
   onFertig?: () => void;
 }
 
@@ -20,7 +23,7 @@ const karteKlasse = "rounded-xl border border-[var(--border)] bg-[var(--bg-surfa
 const knopfKlasse =
   "rounded-lg border border-[var(--border-input)] px-3 py-1.5 text-xs font-medium text-[var(--text-soft)] hover:bg-[var(--bg-muted)] disabled:opacity-50 transition-colors";
 
-export default function AutoRenewalImport({ organisationId, onFertig }: AutoRenewalImportProps) {
+export default function AutoRenewalImport({ organisationId, stand, onFertig }: AutoRenewalImportProps) {
   const { sprache } = useSprache();
   const txt = texte(sprache).autoRenewal;
   const locale = sprache === "en" ? "en-US" : "de-DE";
@@ -32,6 +35,8 @@ export default function AutoRenewalImport({ organisationId, onFertig }: AutoRene
   const [fehler, setFehler] = useState<string | null>(null);
 
   const datum = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString(locale) : "–");
+
+  const standReport = reportDatum(stand?.dateiname);
 
   function zuruecksetzen() {
     setPhase("start");
@@ -80,6 +85,18 @@ export default function AutoRenewalImport({ organisationId, onFertig }: AutoRene
     <div className={karteKlasse}>
       <p className="text-sm font-medium text-[var(--text-strong)]">{txt.label}</p>
       <p className="mb-2 text-xs text-[var(--text-faint)]">{txt.sub}</p>
+
+      <p className="mb-2 rounded-lg bg-[var(--bg-muted)] px-3 py-2 text-xs text-[var(--text-soft)]">
+        {stand ? (
+          <>
+            <span className="font-medium text-[var(--text-strong)]">{txt.letzterImport}:</span>{" "}
+            {new Date(stand.am).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })} ({zuletztText(stand.am, sprache)})
+            {standReport && ` · ${txt.reportVom.replace("{d}", standReport.toLocaleDateString(locale, { dateStyle: "medium" }))}`}
+          </>
+        ) : (
+          txt.nochNie
+        )}
+      </p>
 
       {(phase === "start" || phase === "prueft") && (
         <>
