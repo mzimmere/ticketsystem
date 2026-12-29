@@ -61,7 +61,7 @@ export default function DonglePaketFilter({ pakete, paket, onPaket, module, gewa
       </button>
 
       {offen && (
-        <div className="w-full space-y-2 rounded-lg bg-[var(--bg-muted)] p-2">
+        <div className="order-last w-full space-y-2 rounded-lg bg-[var(--bg-muted)] p-2">
           <p className="text-xs text-[var(--text-faint)]">{txt.moduleFilterHinweis}</p>
           <div className="flex flex-wrap gap-1.5">
             {sichtbar.map((m) => {

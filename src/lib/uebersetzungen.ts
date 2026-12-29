@@ -962,10 +962,34 @@ export interface Uebersetzung {
     beschreibungLizenzUpdateEinladungMitMax: string;
   };
   dongleLizenzVerwaltung: {
+    uebersichtTitel: string;
+    trefferTemplate: string;
+    mehrFilter: string;
+    renewalFilterAlle: string;
+    renewalFilterOffen: string;
+    renewalFilterBezahlt: string;
+    zuordnungFilterAlle: string;
+    zuordnungOhneKunde: string;
+    zuordnungOhneDongle: string;
+    zuordnungOhneVertrag: string;
+    zuordnungAbweichend: string;
+    spalteDongle: string;
+    spalteKunde: string;
+    spaltePaket: string;
+    spalteEnde: string;
+    spalteStatus: string;
+    spalteRenewal: string;
+    renewalKurzOffen: string;
+    renewalKurzBezahlt: string;
+    ohneDongle: string;
+    ohneVertrag: string;
+    kundeAbweichendText: string;
+    beideAufTemplate: string;
+    kundeBeideConfirmTemplate: string;
+    kundeBeideAufhebenConfirmTemplate: string;
     paketFilterAlle: string;
     moduleFilter: string;
     moduleFilterHinweis: string;
-    filterTrefferTemplate: string;
     filterZuruecksetzen: string;
     brokenAnzeigenTemplate: string;
     autoRenewalBadge: string;
@@ -992,9 +1016,7 @@ export interface Uebersetzung {
     exportDongleFehlt: string;
     exportDongleOhneKunde: string;
     exportBlattAlleDongles: string;
-    exportBlattAlleVertraege: string;
     exportDateiAlleDongles: string;
-    exportDateiAlleVertraege: string;
     exportSpaltePaket: string;
     exportSpalteKunde: string;
     exportSpalteFirma: string;
@@ -1014,8 +1036,6 @@ export interface Uebersetzung {
     alleAnzeigenTemplate: string;
     nichtZugeordneteVertraegeTemplate: string;
     bisPrefix: string;
-    alleDonglesTemplate: string;
-    sucheSeriennummerOderKunde: string;
     keineTreffer: string;
     nichtZugeordnet: string;
     softwareFilterAlle: string;
@@ -1052,14 +1072,9 @@ export interface Uebersetzung {
     mitteilungKeineEmpfaenger: string;
     softwareAendernTitle: string;
     zuordnungAufheben: string;
-    zuordnungAendernTitle: string;
     zuordnungAufhebenConfirmTemplate: string;
     zuordnungAendernConfirmTemplate: string;
-    dongleZuordnungAendernTitle: string;
-    dongleZuordnungAufhebenConfirmTemplate: string;
-    dongleZuordnungAendernConfirmTemplate: string;
     fehlerDongleZuordnen: string;
-    alleLizenzvertraegeTemplate: string;
     sucheSeriennummerProduktKunde: string;
     buildLabel: string;
     buildFilterAlle: string;
@@ -2847,11 +2862,35 @@ const de: Uebersetzung = {
     beschreibungLizenzUpdateEinladungMitMax: "Wie oben, aber wenn zusätzlich ein neueres bereits erlaubtes Build bekannt ist.",
   },
   dongleLizenzVerwaltung: {
+    uebersichtTitel: "Dongles & Lizenzverträge",
+    trefferTemplate: "{n} von {gesamt}",
+    mehrFilter: "Mehr",
+    renewalFilterAlle: "Renewal: alle",
+    renewalFilterOffen: "Renewal offen",
+    renewalFilterBezahlt: "Renewal bezahlt",
+    zuordnungFilterAlle: "Zuordnung: alle",
+    zuordnungOhneKunde: "Ohne Kunde",
+    zuordnungOhneDongle: "Vertrag ohne Dongle",
+    zuordnungOhneVertrag: "Dongle ohne Vertrag",
+    zuordnungAbweichend: "Kunde weicht ab",
+    spalteDongle: "Dongle",
+    spalteKunde: "Kunde",
+    spaltePaket: "Paket",
+    spalteEnde: "Ende",
+    spalteStatus: "Status",
+    spalteRenewal: "Renewal",
+    renewalKurzOffen: "offen",
+    renewalKurzBezahlt: "bezahlt",
+    ohneDongle: "kein Dongle",
+    ohneVertrag: "kein Vertrag",
+    kundeAbweichendText: "Kunde am Dongle ({d}) und am Vertrag ({v}) stimmen nicht überein.",
+    beideAufTemplate: "Beide auf {name}",
+    kundeBeideConfirmTemplate: "Dongle {seriennummer} und den zugehörigen Lizenzvertrag {neu} zuordnen?",
+    kundeBeideAufhebenConfirmTemplate: "Kundenzuordnung von Dongle {seriennummer} und dem zugehörigen Lizenzvertrag aufheben?",
     paketFilterAlle: "Alle Pakete",
     moduleFilter: "Module",
     moduleFilterHinweis: "Angezeigt werden Dongles, auf denen alle gewählten Module freigeschaltet sind.",
-    filterTrefferTemplate: "{n} von {gesamt} Dongles",
-    filterZuruecksetzen: "Paket-/Modulfilter zurücksetzen",
+    filterZuruecksetzen: "Filter zurücksetzen",
     brokenAnzeigenTemplate: "Defekte Dongles (Broken) anzeigen ({n} ausgeblendet)",
     autoRenewalBadge: "Auto-Renewal {datum}",
     autoRenewalBadgeTitel: "Verlängert sich laut Auto-Renewal-Report automatisch",
@@ -2877,9 +2916,7 @@ const de: Uebersetzung = {
     exportDongleFehlt: "Kein Dongle vorhanden",
     exportDongleOhneKunde: "Dongle ohne Kunde",
     exportBlattAlleDongles: "Dongles",
-    exportBlattAlleVertraege: "Lizenzverträge",
     exportDateiAlleDongles: "dongles",
-    exportDateiAlleVertraege: "lizenzvertraege",
     exportSpaltePaket: "Paket",
     exportSpalteKunde: "Kunde",
     exportSpalteFirma: "Firma",
@@ -2899,8 +2936,6 @@ const de: Uebersetzung = {
     alleAnzeigenTemplate: "Alle {n} anzeigen",
     nichtZugeordneteVertraegeTemplate: "Nicht zugeordnete Lizenzverträge ({gefiltert}/{gesamt})",
     bisPrefix: "bis",
-    alleDonglesTemplate: "Alle Dongles ({n})",
-    sucheSeriennummerOderKunde: "Suche nach Seriennummer oder Kunde…",
     keineTreffer: "Keine Treffer.",
     nichtZugeordnet: "Nicht zugeordnet",
     softwareFilterAlle: "Alle Softwaretypen",
@@ -2937,14 +2972,9 @@ const de: Uebersetzung = {
     mitteilungKeineEmpfaenger: "Für diesen Softwaretyp sind keinem Kunden Dongles zugeordnet.",
     softwareAendernTitle: "Softwaretyp dieses Dongles ändern (z.B. exocad ↔ exoplan) – ein erneuter Import überschreibt das nicht",
     zuordnungAufheben: "Zuordnung aufheben",
-    zuordnungAendernTitle: "Kunden dieses Lizenzvertrags ändern oder Zuordnung aufheben (die Verknüpfung zum bisherigen Dongle wird dabei gelöst)",
     zuordnungAufhebenConfirmTemplate: "Zuordnung von Lizenz {seriennummer} zu {kunde} wirklich aufheben? Der Vertrag landet wieder im Pool \"Nicht zugeordnet\".",
     zuordnungAendernConfirmTemplate: "Lizenz {seriennummer} von {alt} zu {neu} umhängen?",
-    dongleZuordnungAendernTitle: "Kunden dieses Dongles zuordnen, ändern oder die Zuordnung aufheben",
-    dongleZuordnungAufhebenConfirmTemplate: "Zuordnung von Dongle {seriennummer} zu {kunde} wirklich aufheben? Der Dongle landet wieder im Pool \"Nicht zugeordnet\".",
-    dongleZuordnungAendernConfirmTemplate: "Dongle {seriennummer} von {alt} zu {neu} umhängen?",
     fehlerDongleZuordnen: "Die Zuordnung konnte nicht gespeichert werden.",
-    alleLizenzvertraegeTemplate: "Alle Lizenzverträge ({n})",
     sucheSeriennummerProduktKunde: "Suche nach Seriennummer, Produkt oder Kunde…",
     buildLabel: "Build",
     buildFilterAlle: "Alle Softwarestände",
@@ -4743,11 +4773,35 @@ const en: Uebersetzung = {
     beschreibungLizenzUpdateEinladungMitMax: "Same as above, but used when a newer already-allowed build is also known.",
   },
   dongleLizenzVerwaltung: {
+    uebersichtTitel: "Dongles & license contracts",
+    trefferTemplate: "{n} of {gesamt}",
+    mehrFilter: "More",
+    renewalFilterAlle: "Renewal: all",
+    renewalFilterOffen: "Renewal open",
+    renewalFilterBezahlt: "Renewal paid",
+    zuordnungFilterAlle: "Assignment: all",
+    zuordnungOhneKunde: "Without customer",
+    zuordnungOhneDongle: "Contract without dongle",
+    zuordnungOhneVertrag: "Dongle without contract",
+    zuordnungAbweichend: "Customer mismatch",
+    spalteDongle: "Dongle",
+    spalteKunde: "Customer",
+    spaltePaket: "Package",
+    spalteEnde: "End",
+    spalteStatus: "Status",
+    spalteRenewal: "Renewal",
+    renewalKurzOffen: "open",
+    renewalKurzBezahlt: "paid",
+    ohneDongle: "no dongle",
+    ohneVertrag: "no contract",
+    kundeAbweichendText: "Customer on dongle ({d}) and on contract ({v}) differ.",
+    beideAufTemplate: "Set both to {name}",
+    kundeBeideConfirmTemplate: "Assign dongle {seriennummer} and its license contract to {neu}?",
+    kundeBeideAufhebenConfirmTemplate: "Remove the customer from dongle {seriennummer} and its license contract?",
     paketFilterAlle: "All packages",
     moduleFilter: "Modules",
     moduleFilterHinweis: "Shows dongles that have all selected modules enabled.",
-    filterTrefferTemplate: "{n} of {gesamt} dongles",
-    filterZuruecksetzen: "Reset package/module filter",
+    filterZuruecksetzen: "Reset filters",
     brokenAnzeigenTemplate: "Show broken dongles ({n} hidden)",
     autoRenewalBadge: "Auto-renewal {datum}",
     autoRenewalBadgeTitel: "Renews automatically according to the auto-renewal report",
@@ -4773,9 +4827,7 @@ const en: Uebersetzung = {
     exportDongleFehlt: "No dongle",
     exportDongleOhneKunde: "Dongle without customer",
     exportBlattAlleDongles: "Dongles",
-    exportBlattAlleVertraege: "License contracts",
     exportDateiAlleDongles: "dongles",
-    exportDateiAlleVertraege: "license-contracts",
     exportSpaltePaket: "Package",
     exportSpalteKunde: "Customer",
     exportSpalteFirma: "Company",
@@ -4795,8 +4847,6 @@ const en: Uebersetzung = {
     alleAnzeigenTemplate: "Show all {n}",
     nichtZugeordneteVertraegeTemplate: "Unassigned license contracts ({gefiltert}/{gesamt})",
     bisPrefix: "until",
-    alleDonglesTemplate: "All dongles ({n})",
-    sucheSeriennummerOderKunde: "Search by serial number or customer…",
     keineTreffer: "No matches.",
     nichtZugeordnet: "Not assigned",
     softwareFilterAlle: "All software types",
@@ -4833,14 +4883,9 @@ const en: Uebersetzung = {
     mitteilungKeineEmpfaenger: "No dongles of this software type are assigned to any customer.",
     softwareAendernTitle: "Change this dongle's software type (e.g. exocad ↔ exoplan) – a re-import does not overwrite it",
     zuordnungAufheben: "Remove assignment",
-    zuordnungAendernTitle: "Change this license contract's customer or remove the assignment (the link to the previous dongle is cleared)",
     zuordnungAufhebenConfirmTemplate: "Really remove license {seriennummer} from {kunde}? The contract returns to the \"Not assigned\" pool.",
     zuordnungAendernConfirmTemplate: "Move license {seriennummer} from {alt} to {neu}?",
-    dongleZuordnungAendernTitle: "Assign this dongle to a customer, change it or remove the assignment",
-    dongleZuordnungAufhebenConfirmTemplate: "Really remove dongle {seriennummer} from {kunde}? The dongle returns to the \"Not assigned\" pool.",
-    dongleZuordnungAendernConfirmTemplate: "Move dongle {seriennummer} from {alt} to {neu}?",
     fehlerDongleZuordnen: "The assignment could not be saved.",
-    alleLizenzvertraegeTemplate: "All license contracts ({n})",
     sucheSeriennummerProduktKunde: "Search by serial number, product, or customer…",
     buildLabel: "Build",
     buildFilterAlle: "All software versions",
