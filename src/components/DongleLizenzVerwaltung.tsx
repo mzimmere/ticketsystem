@@ -15,6 +15,7 @@ import LeerHinweis from "./LeerHinweis";
 import { softwareStil } from "../lib/softwareStil";
 import { ablaufInfo, istDefekt } from "../lib/ablaufInfo";
 import AutoRenewalImport from "./AutoRenewalImport";
+import DonglePaketFilter from "./DonglePaketFilter";
 import { sucheTrifft } from "../lib/suche";
 import { lizenzListeExportieren, tagAlsDatumFuerExcel } from "../lib/lizenzExport";
 import DongleDetailPanel, { VertragDetailPanel, type DetailDongle, type DetailVertrag } from "./DongleDetailPanel";
@@ -117,6 +118,9 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
   const [dongleUebersichtSuche, setDongleUebersichtSuche] = useState("");
   const [dongleUebersichtAlleAnzeigen, setDongleUebersichtAlleAnzeigen] = useState(false);
   const [softwareFilter, setSoftwareFilter] = useState("");
+  const [paketFilter, setPaketFilter] = useState("");
+  const [moduleFilter, setModuleFilter] = useState<string[]>([]);
+  const [moduleNachDongle, setModuleNachDongle] = useState<Map<string, Set<string>>>(new Map());
   const [nachrichtenRefresh, setNachrichtenRefresh] = useState(0);
   const [unterTab, setUnterTab] = useState<"uebersicht" | "mitteilungen" | "zuordnung">("uebersicht");
   const [importStand, setImportStand] = useState<ImportStand>({});
@@ -159,6 +163,8 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
     setVertragKachel(null);
     setDongleUebersichtSuche("");
     setSoftwareFilter("");
+    setPaketFilter("");
+    setModuleFilter([]);
     zuKarteScrollen(donglesKarteRef);
   }
 
@@ -192,6 +198,34 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
     ladeAlleVertraege();
     ladeMailStatus();
     ladeImportStand();
+    ladeModule();
+  }
+
+  // Freigeschaltete Module aller Dongles (fuer den Modul-Filter). In Bloecken,
+  // weil die Datenbank hoechstens 1000 Zeilen auf einmal liefert.
+  async function ladeModule() {
+    const karte = new Map<string, Set<string>>();
+    for (let von = 0; ; von += 1000) {
+      const { data, error } = await supabase
+        .from("dongle_module")
+        .select("dongle_id, name, dongle:dongle_id!inner(organisation_id)")
+        .eq("dongle.organisation_id", organisationId)
+        .eq("aktiv", true)
+        .order("dongle_id")
+        .order("name")
+        .range(von, von + 999);
+      if (error) {
+        console.error("[DongleLizenzVerwaltung] Module laden fehlgeschlagen:", error);
+        return;
+      }
+      for (const z of (data ?? []) as unknown as { dongle_id: string; name: string }[]) {
+        const menge = karte.get(z.dongle_id) ?? new Set<string>();
+        menge.add(z.name);
+        karte.set(z.dongle_id, menge);
+      }
+      if (!data || data.length < 1000) break;
+    }
+    setModuleNachDongle(karte);
   }
 
   // Zeitpunkt des letzten Imports je Art (Dongle-Export / Lizenz-Export aus dem
@@ -521,15 +555,49 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
     ladeNichtZugeordnete();
   }
 
+  // Paket eines Dongles = Produkt seiner Lizenzvertraege (verknuepft oder,
+  // ohne Verknuepfung, mit derselben Dongle-Nummer am Anfang).
+  const paketeNachDongle = new Map<string, Set<string>>();
+  for (const d of alleDongles) {
+    const kurz = d.seriennummer.split("-")[0].toUpperCase();
+    paketeNachDongle.set(
+      d.id,
+      new Set(
+        alleVertraege
+          .filter((v) => v.dongle_id === d.id || (!v.dongle_id && v.lizenz_seriennummer.split("-")[0].toUpperCase() === kurz))
+          .map((v) => v.produkt_name),
+      ),
+    );
+  }
+
   const dongleUebersichtGefiltert = alleDongles.filter((d) => {
     if (softwareFilter && d.software !== softwareFilter) return false;
+    if (paketFilter && !paketeNachDongle.get(d.id)?.has(paketFilter)) return false;
+    if (!moduleFilter.every((m) => moduleNachDongle.get(d.id)?.has(m))) return false;
     return sucheTrifft(dongleUebersichtSuche, d.seriennummer, d.kunde?.name, d.kunde?.firmenname, ...lizenzNummernVon(d));
   });
   const dongleUebersichtSuchtAktiv = dongleUebersichtSuche.trim() !== "";
+  // Bei Paket-/Modulfilter gleich alle Treffer zeigen, nicht nur die ersten
+  const paketOderModulAktiv = paketFilter !== "" || moduleFilter.length > 0;
   const sichtbareDongleUebersicht =
-    dongleUebersichtSuchtAktiv || dongleUebersichtAlleAnzeigen
+    dongleUebersichtSuchtAktiv || paketOderModulAktiv || dongleUebersichtAlleAnzeigen
       ? dongleUebersichtGefiltert
       : dongleUebersichtGefiltert.slice(0, ANZAHL_UEBERSICHT_SICHTBAR);
+
+  const zaehlen = (mengen: (Set<string> | undefined)[]) => {
+    const anzahl = new Map<string, number>();
+    for (const menge of mengen) for (const name of menge ?? []) anzahl.set(name, (anzahl.get(name) ?? 0) + 1);
+    return anzahl;
+  };
+  const paketOptionen = Array.from(zaehlen(alleDongles.map((d) => paketeNachDongle.get(d.id))))
+    .map(([name, anzahl]) => ({ name, anzahl }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  // Reihenfolge nach Gesamtzahl (bleibt beim Filtern stabil), Zahl je Modul
+  // bezieht sich auf die gerade angezeigten Dongles.
+  const moduleGefiltert = zaehlen(dongleUebersichtGefiltert.map((d) => moduleNachDongle.get(d.id)));
+  const moduleOptionen = Array.from(zaehlen(alleDongles.map((d) => moduleNachDongle.get(d.id))))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([name]) => ({ name, anzahl: moduleGefiltert.get(name) ?? 0 }));
 
   const verfuegbareBuilds = Array.from(
     new Set(alleVertraege.map((v) => v.aktuelle_engine_build).filter((b): b is string => !!b && b !== "null")),
@@ -902,6 +970,7 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
           placeholder={txt.sucheSeriennummerOderKunde}
           className="w-full rounded border border-[var(--border-input)] bg-[var(--bg-muted)] px-3 py-1.5 text-sm text-[var(--text-strong)]"
         />
+        <div className="flex flex-wrap items-center gap-2">
         <select
           value={softwareFilter}
           onChange={(e) => setSoftwareFilter(e.target.value)}
@@ -914,6 +983,31 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
             </option>
           ))}
         </select>
+        <DonglePaketFilter
+          pakete={paketOptionen}
+          paket={paketFilter}
+          onPaket={setPaketFilter}
+          module={moduleOptionen}
+          gewaehlt={moduleFilter}
+          onModule={setModuleFilter}
+        />
+        </div>
+        {paketOderModulAktiv && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-[var(--text-soft)]">
+              {txt.filterTrefferTemplate.replace("{n}", String(dongleUebersichtGefiltert.length)).replace("{gesamt}", String(alleDongles.length))}
+            </span>
+            <button
+              onClick={() => {
+                setPaketFilter("");
+                setModuleFilter([]);
+              }}
+              className="text-akzent hover:underline"
+            >
+              {txt.filterZuruecksetzen}
+            </button>
+          </div>
+        )}
         {dongleUebersichtGefiltert.length === 0 ? (
           <p className="text-xs text-[var(--text-faint)]">{txt.keineTreffer}</p>
         ) : (
@@ -995,7 +1089,7 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
             ))}
           </div>
         )}
-        {!dongleUebersichtSuchtAktiv && dongleUebersichtGefiltert.length > ANZAHL_UEBERSICHT_SICHTBAR && (
+        {!dongleUebersichtSuchtAktiv && !paketOderModulAktiv && dongleUebersichtGefiltert.length > ANZAHL_UEBERSICHT_SICHTBAR && (
           <button
             onClick={() => setDongleUebersichtAlleAnzeigen((v) => !v)}
             className="w-full rounded border border-[var(--border-input)] px-3 py-1.5 text-xs text-[var(--text-soft)] hover:bg-[var(--bg-muted)]"

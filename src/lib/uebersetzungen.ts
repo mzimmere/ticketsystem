@@ -962,6 +962,11 @@ export interface Uebersetzung {
     beschreibungLizenzUpdateEinladungMitMax: string;
   };
   dongleLizenzVerwaltung: {
+    paketFilterAlle: string;
+    moduleFilter: string;
+    moduleFilterHinweis: string;
+    filterTrefferTemplate: string;
+    filterZuruecksetzen: string;
     brokenAnzeigenTemplate: string;
     autoRenewalBadge: string;
     autoRenewalBadgeTitel: string;
@@ -2828,6 +2833,11 @@ const de: Uebersetzung = {
     beschreibungLizenzUpdateEinladungMitMax: "Wie oben, aber wenn zusätzlich ein neueres bereits erlaubtes Build bekannt ist.",
   },
   dongleLizenzVerwaltung: {
+    paketFilterAlle: "Alle Pakete",
+    moduleFilter: "Module",
+    moduleFilterHinweis: "Angezeigt werden Dongles, auf denen alle gewählten Module freigeschaltet sind.",
+    filterTrefferTemplate: "{n} von {gesamt} Dongles",
+    filterZuruecksetzen: "Paket-/Modulfilter zurücksetzen",
     brokenAnzeigenTemplate: "Defekte Dongles (Broken) anzeigen ({n} ausgeblendet)",
     autoRenewalBadge: "Auto-Renewal {datum}",
     autoRenewalBadgeTitel: "Verlängert sich laut Auto-Renewal-Report automatisch",
@@ -4705,6 +4715,11 @@ const en: Uebersetzung = {
     beschreibungLizenzUpdateEinladungMitMax: "Same as above, but used when a newer already-allowed build is also known.",
   },
   dongleLizenzVerwaltung: {
+    paketFilterAlle: "All packages",
+    moduleFilter: "Modules",
+    moduleFilterHinweis: "Shows dongles that have all selected modules enabled.",
+    filterTrefferTemplate: "{n} of {gesamt} dongles",
+    filterZuruecksetzen: "Reset package/module filter",
     brokenAnzeigenTemplate: "Show broken dongles ({n} hidden)",
     autoRenewalBadge: "Auto-renewal {datum}",
     autoRenewalBadgeTitel: "Renews automatically according to the auto-renewal report",
