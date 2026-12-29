@@ -130,6 +130,7 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
   const [vertragUebersichtSuche, setVertragUebersichtSuche] = useState("");
   const [vertragUebersichtAlleAnzeigen, setVertragUebersichtAlleAnzeigen] = useState(false);
   const [buildFilter, setBuildFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [brokenAnzeigen, setBrokenAnzeigen] = useState(false);
   const [einladungLaedt, setEinladungLaedt] = useState(false);
   const [einladungHinweis, setEinladungHinweis] = useState<string | null>(null);
@@ -156,6 +157,7 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
     setVertragKachel(art);
     setVertragUebersichtSuche("");
     setBuildFilter("");
+    setStatusFilter("");
     zuKarteScrollen(vertraegeKarteRef);
   }
 
@@ -599,6 +601,11 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([name]) => ({ name, anzahl: moduleGefiltert.get(name) ?? 0 }));
 
+  // Vertragsstatus laut Portal (Active, Expired, Opted Out, ...) mit Anzahl
+  const statusOptionen = Array.from(
+    alleVertraege.reduce((anzahl, v) => (v.status ? anzahl.set(v.status, (anzahl.get(v.status) ?? 0) + 1) : anzahl), new Map<string, number>()),
+  ).sort((a, b) => a[0].localeCompare(b[0]));
+
   const verfuegbareBuilds = Array.from(
     new Set(alleVertraege.map((v) => v.aktuelle_engine_build).filter((b): b is string => !!b && b !== "null")),
   ).sort();
@@ -611,7 +618,8 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
     if (kachelIds && !kachelIds.has(v.id)) return false;
     // Defekte Dongles (Status Broken) sind keine Renewal-Faelle: ausgeblendet,
     // ausser per Schalter oder wenn gezielt gesucht wird.
-    if (istDefekt(v.status) && !brokenAnzeigen && vertragUebersichtSuche.trim() === "") return false;
+    if (istDefekt(v.status) && !brokenAnzeigen && !statusFilter && vertragUebersichtSuche.trim() === "") return false;
+    if (statusFilter && v.status !== statusFilter) return false;
     if (buildFilter && v.aktuelle_engine_build !== buildFilter) return false;
     return sucheTrifft(vertragUebersichtSuche, v.lizenz_seriennummer, v.produkt_name, v.kunde?.name, v.kunde?.firmenname);
     })
@@ -1164,8 +1172,20 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
             {txt.brokenAnzeigenTemplate.replace("{n}", String(alleVertraege.filter((v) => istDefekt(v.status)).length))}
           </label>
         )}
-        {verfuegbareBuilds.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="rounded border border-[var(--border-input)] bg-[var(--bg-muted)] px-2 py-1.5 text-xs text-[var(--text-strong)]"
+          >
+            <option value="">{txt.statusFilterAlle}</option>
+            {statusOptionen.map(([status, anzahl]) => (
+              <option key={status} value={status}>
+                {status} ({anzahl})
+              </option>
+            ))}
+          </select>
+          {verfuegbareBuilds.length > 0 && (
             <select
               value={buildFilter}
               onChange={(e) => setBuildFilter(e.target.value)}
@@ -1178,19 +1198,19 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
                 </option>
               ))}
             </select>
-            {buildFilter && einladbareKunden.length > 0 && (
-              <button
-                onClick={updateEinladungenVersenden}
-                disabled={einladungLaedt}
-                className="rounded bg-akzent px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
-              >
-                {einladungLaedt
-                  ? txt.updateEinladenLaedt
-                  : txt.updateEinladenButtonTemplate.replace("{n}", String(einladbareKunden.length))}
-              </button>
-            )}
-          </div>
-        )}
+          )}
+          {buildFilter && einladbareKunden.length > 0 && (
+            <button
+              onClick={updateEinladungenVersenden}
+              disabled={einladungLaedt}
+              className="rounded bg-akzent px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+            >
+              {einladungLaedt
+                ? txt.updateEinladenLaedt
+                : txt.updateEinladenButtonTemplate.replace("{n}", String(einladbareKunden.length))}
+            </button>
+          )}
+        </div>
         {einladungHinweis && <p className="text-xs text-[var(--text-soft)]">{einladungHinweis}</p>}
         {vertragUebersichtGefiltert.length === 0 ? (
           <p className="text-xs text-[var(--text-faint)]">{txt.keineTreffer}</p>

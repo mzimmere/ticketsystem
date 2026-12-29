@@ -1050,6 +1050,7 @@ export interface Uebersetzung {
     sucheSeriennummerProduktKunde: string;
     buildLabel: string;
     buildFilterAlle: string;
+    statusFilterAlle: string;
     buildFilterLabelTemplate: string;
     updateEinladenButtonTemplate: string;
     updateEinladenLaedt: string;
@@ -2921,6 +2922,7 @@ const de: Uebersetzung = {
     sucheSeriennummerProduktKunde: "Suche nach Seriennummer, Produkt oder Kunde…",
     buildLabel: "Build",
     buildFilterAlle: "Alle Softwarestände",
+    statusFilterAlle: "Alle Status",
     buildFilterLabelTemplate: "Build {build}",
     updateEinladenButtonTemplate: "{n} Kunden zum Update einladen",
     updateEinladenLaedt: "Wird angelegt…",
@@ -4803,6 +4805,7 @@ const en: Uebersetzung = {
     sucheSeriennummerProduktKunde: "Search by serial number, product, or customer…",
     buildLabel: "Build",
     buildFilterAlle: "All software versions",
+    statusFilterAlle: "All statuses",
     buildFilterLabelTemplate: "Build {build}",
     updateEinladenButtonTemplate: "Invite {n} customers to update",
     updateEinladenLaedt: "Creating…",

@@ -8,6 +8,7 @@ export interface ChangelogEintrag {
  * anhand der Listenlänge hoch – kein manuelles Nummerieren nötig.
  */
 export const changelog: ChangelogEintrag[] = [
+  { datum: "2026-12-29", titel: "Dongles & Lizenzen: „Alle Lizenzverträge“ lässt sich jetzt nach Status filtern (Active, Expired, Opted Out, Not Active, Broken), jeweils mit Anzahl" },
   { datum: "2026-12-29", titel: "Dongles & Lizenzen: „Alle Dongles“ lässt sich jetzt nach Paket (Core, Implant, Ultimate …) und nach einzelnen freigeschalteten Modulen filtern – mehrere Module zugleich sind möglich, die Zahl an jedem Modul zeigt, wie viele Dongles übrig bleiben" },
   { datum: "2026-12-28", titel: "Auto-Renewal-Report: die Karte zeigt jetzt den letzten Import mit Datum, Uhrzeit und Alter sowie das Erstelldatum des eingelesenen Reports, damit man den Datenstand sofort sieht" },
   { datum: "2026-12-22", titel: "Kundenverwaltung: im Kundenpanel steht jetzt die verbrauchte Ticketzeit – laufender Monat, Vormonat, Summe der letzten 12 Monate und bei Dongles mit Freiminuten deren Verbrauch. Ein Klick klappt den Monatsverlauf auf (Gesamt, Freiminuten, berechnet, nicht abrechenbar), gerechnet wie in der Abrechnung" },
