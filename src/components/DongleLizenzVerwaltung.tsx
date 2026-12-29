@@ -482,6 +482,92 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
     }
   }
 
+  // Ergebnis der Filter in "Alle Dongles" (alle Treffer, nicht nur die sichtbaren)
+  async function alleDonglesExportieren() {
+    try {
+      await lizenzListeExportieren(
+        {
+          blatt: txt.exportBlattAlleDongles,
+          kopf: [
+            txt.exportSpalteDongle,
+            txt.exportSpalteSoftware,
+            txt.exportSpaltePaket,
+            txt.exportSpalteKunde,
+            txt.exportSpalteFirma,
+            txt.exportSpalteLizenznummern,
+            txt.exportSpalteModule,
+          ],
+          datei: `${txt.exportDateiAlleDongles}-${datumStempel()}.xlsx`,
+        },
+        dongleUebersichtGefiltert.map((d) => [
+          d.seriennummer,
+          d.software,
+          Array.from(paketeNachDongle.get(d.id) ?? []).join(", "),
+          d.kunde?.name ?? null,
+          d.kunde?.firmenname ?? null,
+          Array.from(new Set(lizenzNummernVon(d))).join(", "),
+          Array.from(moduleNachDongle.get(d.id) ?? []).sort().join(", "),
+        ]),
+      );
+    } catch (err) {
+      console.error(err);
+      alert(txt.exportFehler);
+    }
+  }
+
+  async function alleVertraegeExportieren() {
+    try {
+      await lizenzListeExportieren(
+        {
+          blatt: txt.exportBlattAlleVertraege,
+          kopf: [
+            txt.exportSpalteDongle,
+            txt.exportSpalteLizenznummer,
+            txt.exportSpalteProdukt,
+            txt.exportSpalteKunde,
+            txt.exportSpalteFirma,
+            txt.exportSpalteVertragsende,
+            txt.exportSpalteStatus,
+            txt.exportSpalteRenewalBezahlt,
+            txt.exportSpalteAutoRenewal,
+            txt.exportSpalteBuild,
+          ],
+          datei: `${txt.exportDateiAlleVertraege}-${datumStempel()}.xlsx`,
+        },
+        vertragUebersichtGefiltert.map((v) => [
+          v.lizenz_seriennummer.split("-")[0],
+          v.lizenz_seriennummer,
+          v.produkt_name,
+          v.kunde?.name ?? null,
+          v.kunde?.firmenname ?? null,
+          tagAlsDatumFuerExcel(v.vertrag_ende),
+          v.status,
+          v.renewal_bezahlt ? txt.exportJa : txt.exportNein,
+          tagAlsDatumFuerExcel(v.auto_renewal_datum),
+          v.aktuelle_engine_build === "null" ? null : v.aktuelle_engine_build,
+        ]),
+      );
+    } catch (err) {
+      console.error(err);
+      alert(txt.exportFehler);
+    }
+  }
+
+  function exportKnopf(onClick: () => void, anzahl: number) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={anzahl === 0}
+        title={txt.exportExcelTitel}
+        className="inline-flex shrink-0 items-center gap-1 rounded border border-[var(--border-input)] px-2 py-1 text-xs text-[var(--text-soft)] hover:bg-[var(--bg-muted)] disabled:opacity-50"
+      >
+        <Download size={12} />
+        {txt.exportExcel} ({anzahl})
+      </button>
+    );
+  }
+
   const dongleSuchtAktiv = filterDongleNummer.trim() !== "";
   const sichtbareNichtZugeordnete =
     dongleSuchtAktiv || alleDonglesPoolAnzeigen
@@ -968,9 +1054,12 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
 
       {unterTab === "uebersicht" && (
       <div ref={donglesKarteRef} className="scroll-mt-4 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-4 space-y-2">
-        <h3 className="text-sm font-medium text-[var(--text-strong)]">
-          {txt.alleDonglesTemplate.replace("{n}", String(alleDongles.length))}
-        </h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-medium text-[var(--text-strong)]">
+            {txt.alleDonglesTemplate.replace("{n}", String(alleDongles.length))}
+          </h3>
+          {exportKnopf(alleDonglesExportieren, dongleUebersichtGefiltert.length)}
+        </div>
         <input
           type="text"
           value={dongleUebersichtSuche}
@@ -1144,9 +1233,12 @@ export default function DongleLizenzVerwaltung({ organisationId }: { organisatio
 
       {unterTab === "uebersicht" && (
       <div ref={vertraegeKarteRef} className="scroll-mt-4 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-4 space-y-2">
-        <h3 className="text-sm font-medium text-[var(--text-strong)]">
-          {txt.alleLizenzvertraegeTemplate.replace("{n}", String(alleVertraege.filter((v) => brokenAnzeigen || !istDefekt(v.status)).length))}
-        </h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-medium text-[var(--text-strong)]">
+            {txt.alleLizenzvertraegeTemplate.replace("{n}", String(alleVertraege.filter((v) => brokenAnzeigen || !istDefekt(v.status)).length))}
+          </h3>
+          {exportKnopf(alleVertraegeExportieren, vertragUebersichtGefiltert.length)}
+        </div>
         {vertragKachel && (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-[var(--text-faint)]">{txt.kachelFilterLabel}:</span>

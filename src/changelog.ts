@@ -8,6 +8,7 @@ export interface ChangelogEintrag {
  * anhand der Listenlänge hoch – kein manuelles Nummerieren nötig.
  */
 export const changelog: ChangelogEintrag[] = [
+  { datum: "2026-12-29", titel: "Dongles & Lizenzen: „Alle Dongles“ und „Alle Lizenzverträge“ haben einen Excel-Knopf, der genau das gefilterte Ergebnis exportiert – mit Dongle-Nummer, Kunde, Paket bzw. Produkt, Modulen, Status und Vertragsende" },
   { datum: "2026-12-29", titel: "Dongles & Lizenzen: „Alle Lizenzverträge“ lässt sich jetzt nach Status filtern (Active, Expired, Opted Out, Not Active, Broken), jeweils mit Anzahl" },
   { datum: "2026-12-29", titel: "Dongles & Lizenzen: „Alle Dongles“ lässt sich jetzt nach Paket (Core, Implant, Ultimate …) und nach einzelnen freigeschalteten Modulen filtern – mehrere Module zugleich sind möglich, die Zahl an jedem Modul zeigt, wie viele Dongles übrig bleiben" },
   { datum: "2026-12-28", titel: "Auto-Renewal-Report: die Karte zeigt jetzt den letzten Import mit Datum, Uhrzeit und Alter sowie das Erstelldatum des eingelesenen Reports, damit man den Datenstand sofort sieht" },

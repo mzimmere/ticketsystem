@@ -1,7 +1,7 @@
-// Excel-Export der nicht zugeordneten Dongles bzw. Lizenzvertraege
-// (Dongles & Lizenzen -> Import & Zuordnung). Exportiert genau die Eintraege,
-// die in der Liste gerade angezeigt werden (also inkl. Filter). exceljs wird
-// erst hier nachgeladen, damit es das Haupt-Bundle nicht aufblaeht.
+// Excel-Export der Dongle- und Lizenzvertragslisten (Dongles & Lizenzen:
+// Uebersicht sowie "nicht zugeordnet"). Exportiert genau die Eintraege, die in
+// der Liste gerade gefiltert sind. exceljs wird erst hier nachgeladen, damit
+// es das Haupt-Bundle nicht aufblaeht.
 
 import { downloadBlob } from "./kundenExport";
 

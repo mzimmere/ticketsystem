@@ -991,6 +991,19 @@ export interface Uebersetzung {
     exportSpalteDongleStatus: string;
     exportDongleFehlt: string;
     exportDongleOhneKunde: string;
+    exportBlattAlleDongles: string;
+    exportBlattAlleVertraege: string;
+    exportDateiAlleDongles: string;
+    exportDateiAlleVertraege: string;
+    exportSpaltePaket: string;
+    exportSpalteKunde: string;
+    exportSpalteFirma: string;
+    exportSpalteModule: string;
+    exportSpalteRenewalBezahlt: string;
+    exportSpalteAutoRenewal: string;
+    exportSpalteBuild: string;
+    exportJa: string;
+    exportNein: string;
     nichtZugeordneteLizenzenTemplate: string;
     seriennummerFilterPlatzhalter: string;
     keineTrefferFilter: string;
@@ -2863,6 +2876,19 @@ const de: Uebersetzung = {
     exportSpalteDongleStatus: "Dongle",
     exportDongleFehlt: "Kein Dongle vorhanden",
     exportDongleOhneKunde: "Dongle ohne Kunde",
+    exportBlattAlleDongles: "Dongles",
+    exportBlattAlleVertraege: "Lizenzverträge",
+    exportDateiAlleDongles: "dongles",
+    exportDateiAlleVertraege: "lizenzvertraege",
+    exportSpaltePaket: "Paket",
+    exportSpalteKunde: "Kunde",
+    exportSpalteFirma: "Firma",
+    exportSpalteModule: "Module",
+    exportSpalteRenewalBezahlt: "Renewal bezahlt",
+    exportSpalteAutoRenewal: "Auto-Renewal",
+    exportSpalteBuild: "Build",
+    exportJa: "Ja",
+    exportNein: "Nein",
     nichtZugeordneteLizenzenTemplate: "Nicht zugeordnete Lizenzen ({gefiltert}/{gesamt})",
     seriennummerFilterPlatzhalter: "Nach Seriennummer filtern…",
     keineTrefferFilter: "Keine Treffer für diesen Filter.",
@@ -4746,6 +4772,19 @@ const en: Uebersetzung = {
     exportSpalteDongleStatus: "Dongle",
     exportDongleFehlt: "No dongle",
     exportDongleOhneKunde: "Dongle without customer",
+    exportBlattAlleDongles: "Dongles",
+    exportBlattAlleVertraege: "License contracts",
+    exportDateiAlleDongles: "dongles",
+    exportDateiAlleVertraege: "license-contracts",
+    exportSpaltePaket: "Package",
+    exportSpalteKunde: "Customer",
+    exportSpalteFirma: "Company",
+    exportSpalteModule: "Modules",
+    exportSpalteRenewalBezahlt: "Renewal paid",
+    exportSpalteAutoRenewal: "Auto-renewal",
+    exportSpalteBuild: "Build",
+    exportJa: "Yes",
+    exportNein: "No",
     nichtZugeordneteLizenzenTemplate: "Unassigned licenses ({gefiltert}/{gesamt})",
     seriennummerFilterPlatzhalter: "Filter by serial number…",
     keineTrefferFilter: "No matches for this filter.",
