@@ -5,7 +5,7 @@ import { lizenzListeExportieren } from "../lib/lizenzExport";
 import { useSprache } from "../lib/SpracheContext";
 import { texte } from "../lib/uebersetzungen";
 import {
-  centAusEingabe, formatEuro, listenVk, LINIEN, LINIEN_NAMEN,
+  centAusEingabe, formatDatum, formatEuro, listenVk, preisStaende, preisStandFuer, LINIEN, LINIEN_NAMEN,
   type Aufschlaege, type Linie, type Modell, type Preis,
 } from "../lib/lizenzPreise";
 
@@ -14,6 +14,7 @@ export interface FehlenderPreis {
   lizenzmodell: Modell;
   art: "paket" | "modul";
   schluessel: string;
+  gueltig_ab: string | null;
 }
 
 interface Props {
@@ -39,20 +40,24 @@ function prozentAusEingabe(text: string, min: number, max: number): number | nul
 export default function LizenzPreisliste({ organisationId, preise, aufschlaege, rabatte, fehlend, empfaenger, onGeaendert }: Props) {
   const { sprache } = useSprache();
   const txt = texte(sprache).lizenzAbrechnung;
-  const jahre = [...new Set(preise.map((p) => p.jahr))].sort((a, b) => b - a);
-  const [jahrWahl, setJahr] = useState<number | null>(null);
-  const jahr = jahrWahl ?? jahre[0] ?? new Date().getFullYear();
+  const heute = new Date().toLocaleDateString("sv-SE"); // JJJJ-MM-TT, Ortszeit
   const [linie, setLinie] = useState<Linie>("dentalcad");
+  const staende = preisStaende(preise, linie);
+  const aktuell = preisStandFuer(preise, linie, heute);
+  const [standWahl, setStand] = useState<string | null>(null);
+  const stand = standWahl && staende.includes(standWahl) ? standWahl : aktuell;
+  const [neuAb, setNeuAb] = useState("");
+  const [alleLinien, setAlleLinien] = useState(true);
   const [modellWahl, setModell] = useState<Modell>("perpetual");
   const [fehler, setFehler] = useState<string | null>(null);
   const [neuerEmpfaenger, setNeuerEmpfaenger] = useState<string[]>([]);
   const [exportMitEk, setExportMitEk] = useState(false);
 
   const modelle = (["perpetual", "flex"] as Modell[]).filter((m) =>
-    preise.some((p) => p.jahr === jahr && p.linie === linie && p.lizenzmodell === m),
+    preise.some((p) => p.gueltig_ab === stand && p.linie === linie && p.lizenzmodell === m),
   );
   const modell = modelle.includes(modellWahl) ? modellWahl : modelle[0] ?? "flex";
-  const zeilen = preise.filter((p) => p.jahr === jahr && p.linie === linie && p.lizenzmodell === modell);
+  const zeilen = preise.filter((p) => p.gueltig_ab === stand && p.linie === linie && p.lizenzmodell === modell);
 
   async function ausfuehren(aktion: PromiseLike<{ error: { message: string } | null }>) {
     setFehler(null);
@@ -65,53 +70,73 @@ export default function LizenzPreisliste({ organisationId, preise, aufschlaege, 
     ausfuehren(supabase.from("lizenz_preise").update(felder).eq("id", p.id));
   }
 
-  function neuesJahr() {
-    const von = jahre[0];
-    const neu = von + 1;
-    if (!window.confirm(txt.bestaetigeNeuesJahr(neu, von))) return;
-    const kopie = preise
-      .filter((p) => p.jahr === von)
-      .map((p) => ({
-        organisation_id: organisationId, jahr: neu, linie: p.linie, lizenzmodell: p.lizenzmodell, art: p.art,
-        schluessel: p.schluessel, bezeichnung: p.bezeichnung, artikel_id: p.artikel_id,
-        ek_cent: p.ek_cent, uvp_cent: p.uvp_cent, vk_cent: p.vk_cent,
-      }));
+  // Kopie der Liste, die am Vortag des neuen Startdatums gilt. Linien, die an
+  // dem Tag schon eine Liste haben, bleiben unangetastet.
+  function neueListe() {
+    const ziel = (alleLinien ? LINIEN : [linie]).filter(
+      (l) => preisStaende(preise, l).length > 0 && !preisStaende(preise, l).includes(neuAb),
+    );
+    if (ziel.length === 0) { setFehler(txt.listeGibtEsSchon); return; }
+    if (!window.confirm(txt.bestaetigeNeueListe(formatDatum(neuAb), ziel.map((l) => LINIEN_NAMEN[l]).join(", ")))) return;
+    const kopie = ziel.flatMap((l) => {
+      const von = preisStandFuer(preise, l, neuAb);
+      return preise
+        .filter((p) => p.linie === l && p.gueltig_ab === von)
+        .map((p) => ({
+          organisation_id: organisationId, gueltig_ab: neuAb, linie: p.linie, lizenzmodell: p.lizenzmodell, art: p.art,
+          schluessel: p.schluessel, bezeichnung: p.bezeichnung, artikel_id: p.artikel_id,
+          ek_cent: p.ek_cent, uvp_cent: p.uvp_cent, vk_cent: p.vk_cent,
+        }));
+    });
     ausfuehren(supabase.from("lizenz_preise").insert(kopie));
-    setJahr(neu);
+    setStand(neuAb);
+    setNeuAb("");
+  }
+
+  function startAendern(neu: string) {
+    if (!stand) return;
+    let aktion = supabase.from("lizenz_preise").update({ gueltig_ab: neu })
+      .eq("organisation_id", organisationId).eq("gueltig_ab", stand);
+    if (!alleLinien) aktion = aktion.eq("linie", linie);
+    ausfuehren(aktion);
+    setStand(neu);
   }
 
   function preisAnlegen(f: FehlenderPreis) {
+    const gueltig_ab = f.gueltig_ab ?? stand ?? `${heute.slice(0, 4)}-01-01`;
     ausfuehren(supabase.from("lizenz_preise").insert({
-      organisation_id: organisationId, jahr, ...f, bezeichnung: f.schluessel, ek_cent: 0, uvp_cent: 0,
+      organisation_id: organisationId, ...f, gueltig_ab, bezeichnung: f.schluessel, ek_cent: 0, uvp_cent: 0,
     }));
+    setStand(gueltig_ab);
     setLinie(f.linie);
     setModell(f.lizenzmodell);
   }
 
-  // Ganze Jahresliste (alle Linien und Lizenzmodelle), in Excel filterbar.
+  // Alle Linien und Lizenzmodelle, die ab dem gewaehlten Datum gelten.
   function exportieren() {
+    if (!stand) return;
     const liste = preise
-      .filter((p) => p.jahr === jahr)
+      .filter((p) => p.gueltig_ab === preisStandFuer(preise, p.linie, stand))
       .sort((a, b) => LINIEN.indexOf(a.linie) - LINIEN.indexOf(b.linie)
         || a.lizenzmodell.localeCompare(b.lizenzmodell)
         || b.art.localeCompare(a.art)
         || (a.artikel_id ?? "~").localeCompare(b.artikel_id ?? "~", undefined, { numeric: true }));
     const kopf = [
-      txt.jahr, txt.produktlinie, txt.spalteModell, txt.spalteArt, txt.spalteArtikel, txt.spalteArtikelNr,
+      txt.gueltigAb, txt.produktlinie, txt.spalteModell, txt.spalteArt, txt.spalteArtikel, txt.spalteArtikelNr,
       txt.spalteUvp, txt.spalteAufschlag, txt.spalteMeinVk, txt.spalteVk,
       ...(exportMitEk ? [txt.spalteEk, txt.spalteMarge] : []),
     ];
     const daten = liste.map((p) => {
       const vk = listenVk(p, aufschlaege);
       return [
-        String(p.jahr), LINIEN_NAMEN[p.linie], p.lizenzmodell === "flex" ? "Flex" : "Perpetual",
+        formatDatum(p.gueltig_ab), LINIEN_NAMEN[p.linie], p.lizenzmodell === "flex" ? "Flex" : "Perpetual",
         p.art === "paket" ? txt.paketEinzahl : txt.modulEinzahl, p.bezeichnung, p.artikel_id,
         p.uvp_cent / 100, aufschlaege[p.linie] ?? 0, p.vk_cent === null ? null : p.vk_cent / 100, vk / 100,
         ...(exportMitEk ? [p.ek_cent / 100, (vk - p.ek_cent) / 100] : []),
       ];
     });
     lizenzListeExportieren(
-      { blatt: txt.preisliste(jahr), kopf, datei: `${txt.preisExportDatei}_${jahr}.xlsx` },
+      { blatt: txt.preisliste(formatDatum(stand)), kopf, datei: `${txt.preisExportDatei}_${stand}.xlsx` },
       daten,
     );
   }
@@ -138,15 +163,15 @@ export default function LizenzPreisliste({ organisationId, preise, aufschlaege, 
           <select value={modell} onChange={(e) => setModell(e.target.value as Modell)} className={feld} aria-label={txt.spalteModell}>
             {(modelle.length ? modelle : (["flex"] as Modell[])).map((m) => <option key={m} value={m}>{m === "flex" ? "Flex" : "Perpetual"}</option>)}
           </select>
-          {jahre.length > 0 && (
-            <select value={jahr} onChange={(e) => setJahr(Number(e.target.value))} className={feld} aria-label={txt.jahr}>
-              {jahre.map((j) => <option key={j} value={j}>{txt.preisliste(j)}</option>)}
+          {stand && (
+            <select value={stand} onChange={(e) => setStand(e.target.value)} className={feld} aria-label={txt.gueltigAb}>
+              {staende.map((s) => <option key={s} value={s}>{txt.preisliste(formatDatum(s))}{s === aktuell ? ` (${txt.aktuell})` : ""}</option>)}
             </select>
           )}
-          {jahre.length > 0 && (
+          {stand && (
             <>
               <button onClick={exportieren} className={`${feld} flex items-center gap-1.5 hover:bg-[var(--bg-muted)]`}>
-                <Download size={13} /> {txt.preisExport(jahr)}
+                <Download size={13} /> {txt.preisExport}
               </button>
               <label className="flex items-center gap-1.5 text-xs text-[var(--text-soft)]">
                 <input type="checkbox" checked={exportMitEk} onChange={(e) => setExportMitEk(e.target.checked)} />
@@ -154,10 +179,36 @@ export default function LizenzPreisliste({ organisationId, preise, aufschlaege, 
               </label>
             </>
           )}
-          {jahre.length > 0 && (
-            <button onClick={neuesJahr} className={`${feld} ml-auto hover:bg-[var(--bg-muted)]`}>{txt.neuesJahr(jahre[0] + 1, jahre[0])}</button>
-          )}
         </div>
+
+        {stand && (
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--text-soft)]">
+            <label className="flex items-center gap-2">
+              {txt.gueltigAb}
+              <input
+                type="date"
+                key={`${linie}|${stand}`}
+                defaultValue={stand}
+                onBlur={(e) => {
+                  const neu = e.target.value;
+                  if (neu < "2000-01-01") { e.target.value = stand; return; }
+                  if (neu !== stand) startAendern(neu);
+                }}
+                className={feld}
+              />
+            </label>
+            <span className="flex items-center gap-2">
+              {txt.neueListeAb}
+              <input type="date" value={neuAb} onChange={(e) => setNeuAb(e.target.value)} className={feld} aria-label={txt.neueListeAb} />
+              <button onClick={neueListe} disabled={neuAb < "2000-01-01"} className={`${feld} hover:bg-[var(--bg-muted)] disabled:opacity-50`}>{txt.neueListe}</button>
+            </span>
+            <label className="flex items-center gap-1.5">
+              <input type="checkbox" checked={alleLinien} onChange={(e) => setAlleLinien(e.target.checked)} />
+              {txt.alleLinien}
+            </label>
+            <span className="basis-full text-[var(--text-faint)]">{txt.gueltigAbHinweis}</span>
+          </div>
+        )}
 
         <label className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-soft)]">
           {txt.aufschlag(LINIEN_NAMEN[linie])}

@@ -14,7 +14,7 @@ export const LINIEN_NAMEN: Record<Linie, string> = {
 
 export interface Preis {
   id: string;
-  jahr: number;
+  gueltig_ab: string; // JJJJ-MM-TT, ab diesem Faelligkeitstag gilt die Liste
   linie: Linie;
   lizenzmodell: Modell;
   art: "paket" | "modul";
@@ -43,7 +43,7 @@ export interface PositionsZeile {
 export interface Berechnung {
   linie: Linie | null;
   modell: Modell;
-  preisJahr: number | null;
+  preisStand: string | null; // "gueltig ab" der verwendeten Preisliste
   zeilen: PositionsZeile[];
   paketUnbekannt: boolean;
   ek_cent: number;
@@ -106,11 +106,20 @@ const IMMER_INKLUSIVE = [
   "exoplan-ImplantPlanning",
 ];
 
-// Liste eines Jahres: die juengste, die nicht nach dem Faelligkeitsjahr liegt.
-export function preisJahrFuer(preise: Preis[], jahr: number): number | null {
-  const jahre = [...new Set(preise.map((p) => p.jahr))].sort((a, b) => a - b);
-  if (jahre.length === 0) return null;
-  return [...jahre].reverse().find((j) => j <= jahr) ?? jahre[0];
+// Startdaten der Preislisten einer Produktlinie, neuestes zuerst.
+export function preisStaende(preise: Preis[], linie: Linie | null): string[] {
+  return [...new Set(preise.filter((p) => p.linie === linie).map((p) => p.gueltig_ab))].sort().reverse();
+}
+
+// Die Liste, die an einem Tag gilt: die juengste, die schon begonnen hat.
+// Liegt der Tag vor allen Listen, die aelteste.
+export function preisStandFuer(preise: Preis[], linie: Linie | null, datum: string): string | null {
+  const staende = preisStaende(preise, linie);
+  return staende.find((s) => s <= datum) ?? staende[staende.length - 1] ?? null;
+}
+
+export function formatDatum(iso: string): string {
+  return iso.split("-").reverse().join(".");
 }
 
 export function listenVk(p: Preis, aufschlaege: Aufschlaege): number {
@@ -130,9 +139,9 @@ export function berechne(eingabe: {
   const linie = linieVon(eingabe.produkt);
   const modell = modellVon(eingabe.lizenzTyp, linie);
   const produkt = (eingabe.produkt ?? "").trim();
-  const preisJahr = preisJahrFuer(eingabe.preise, Number(eingabe.faelligAm.slice(0, 4)));
+  const preisStand = preisStandFuer(eingabe.preise, linie, eingabe.faelligAm);
   const liste = eingabe.preise.filter(
-    (p) => p.jahr === preisJahr && p.linie === linie && p.lizenzmodell === modell,
+    (p) => p.gueltig_ab === preisStand && p.linie === linie && p.lizenzmodell === modell,
   );
   const inhalt = PAKET_INHALT[produkt.toLowerCase()];
   const anpassungen = eingabe.anpassungen ?? {};
@@ -176,7 +185,7 @@ export function berechne(eingabe: {
   return {
     linie,
     modell,
-    preisJahr,
+    preisStand,
     zeilen,
     paketUnbekannt: !inhalt,
     ek_cent,

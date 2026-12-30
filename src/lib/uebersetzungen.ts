@@ -1460,7 +1460,7 @@ export interface Uebersetzung {
     pdfFehltAngaben: string;
     pdfTrotzdem: string;
     preisExportDatei: string;
-    preisExport: (jahr: number) => string;
+    preisExport: string;
     spalteArt: string;
     spalteArtikelNr: string;
     spalteAufschlag: string;
@@ -1535,7 +1535,7 @@ export interface Uebersetzung {
     ohneDongleText: string;
     ueberfaellig: string;
     angepasst: string;
-    preisliste: (jahr: number) => string;
+    preisliste: (datum: string) => string;
     entfaelltStatus: (grund: string) => string;
     abgerechnetAm: (datum: string) => string;
     rabattZeile: (prozent: number) => string;
@@ -1554,9 +1554,14 @@ export interface Uebersetzung {
     fehlerSpeichern: string;
     testHinweis: (n: number) => string;
     produktlinie: string;
-    jahr: string;
-    neuesJahr: (neu: number, alt: number) => string;
-    bestaetigeNeuesJahr: (neu: number, alt: number) => string;
+    gueltigAb: string;
+    gueltigAbHinweis: string;
+    aktuell: string;
+    neueListeAb: string;
+    neueListe: string;
+    alleLinien: string;
+    listeGibtEsSchon: string;
+    bestaetigeNeueListe: (datum: string, linien: string) => string;
     aufschlag: (linie: string) => string;
     aufschlagHinweis: string;
     jaehrlich: string;
@@ -3520,7 +3525,7 @@ const de: Uebersetzung = {
     pdfFehltAngaben: "• Steuernummer bzw. USt-IdNr. fehlen (Verwaltung → Firma → Briefkopf).",
     pdfTrotzdem: "PDF trotzdem erstellen?",
     preisExportDatei: "Preisliste",
-    preisExport: (jahr) => `Excel-Export ${jahr}`,
+    preisExport: "Excel-Export",
     spalteArt: "Art",
     spalteArtikelNr: "Artikelnummer",
     spalteAufschlag: "Aufschlag %",
@@ -3537,13 +3542,13 @@ const de: Uebersetzung = {
     hilfe1Titel: "Was in der Liste erscheint",
     hilfe1Text: "Jeder aktive Lizenzvertrag erscheint 30 Tage vor seinem Vertragsende; mit der Auswahl oben schaust du weiter voraus. Überfällige bleiben sichtbar, auch wenn der Import den Vertrag schon verlängert hat. Test-Lizenzen werden nicht berechnet, „Test (fee-based)“ schon. Gekündigte, defekte oder inaktive Verträge entfallen.",
     hilfe2Titel: "So wird gerechnet",
-    hilfe2Text: "Jahresbetrag = Paket (Core oder Bundle) plus jedes am Dongle aktive Zusatzmodul, das nicht im Paket steckt. Perpetual wird mit dem Upgrade-Vertrag berechnet, Flex mit der Jahresgebühr. Es gilt die Preisliste des Fälligkeitsjahres, sonst die letzte davor.",
+    hilfe2Text: "Jahresbetrag = Paket (Core oder Bundle) plus jedes am Dongle aktive Zusatzmodul, das nicht im Paket steckt. Perpetual wird mit dem Upgrade-Vertrag berechnet, Flex mit der Jahresgebühr. Es gilt die Preisliste, die am Fälligkeitstag gültig ist (Datum „Gültig ab“).",
     hilfe3Titel: "Rechnungsempfänger und Verkaufspreis",
     hilfe3Text: "Hat der Kunde einen Subreseller (Verwaltung → Kunden), geht die Rechnung an diesen. Ausgangspunkt ist der empfohlene Verkaufspreis (UVP). Anpassen kannst du in vier Stufen, die genauere gewinnt: Aufschlag je Produktlinie, fester Preis je Artikel, Rabatt je Empfänger, Änderung an der einzelnen Position.",
     hilfe4Titel: "Abarbeiten",
     hilfe4Text: "Zeile aufklappen, prüfen, bei Bedarf Preis oder Rabatt ändern. „Als geprüft“ merkt sie vor, „Als abgerechnet“ friert Empfänger und Preise ein, „Nicht berechnen“ nimmt sie heraus. Alles lässt sich wieder öffnen. Der Excel-Export enthält Einkaufspreise nur mit dem Haken „mit Einkaufspreisen“.",
     hilfe5Titel: "Preisliste pflegen",
-    hilfe5Text: "Im Reiter „Preisliste & Rabatte“ änderst du Einkaufspreis, UVP und „Mein VK“ (leer = UVP plus Aufschlag). Kommt eine neue exocad-Liste, zuerst die neue Jahresliste anlegen und dann die Preise eintragen. Unter „Ohne Listenpreis“ steht, was noch keinen Preis hat.",
+    hilfe5Text: "Im Reiter „Preisliste & Rabatte“ änderst du Einkaufspreis, UVP und „Mein VK“ (leer = UVP plus Aufschlag). Kommt eine neue exocad-Liste, unter „Neue Preisliste gültig ab“ das Startdatum wählen, anlegen und dann die Preise eintragen. Das Startdatum lässt sich auch nachträglich ändern. Unter „Ohne Listenpreis“ steht, was noch keinen Preis hat.",
     hilfeHinweis: "Dies ist eine Rechnungsvorbereitung: Es wird keine Rechnung erzeugt oder verschickt. Einkaufspreise sind nur für Admins sichtbar. Bei exocad kann nur bis einen Monat vor Vertragsende gekündigt werden – willst du den Kunden vorher fragen, wähle „Nächste 90 Tage“.",
     horizont30: "Nächste 30 Tage",
     horizont90: "Nächste 90 Tage",
@@ -3595,7 +3600,7 @@ const de: Uebersetzung = {
     ohneDongleText: "Dem Vertrag ist kein Dongle zugeordnet, Zusatzmodule fehlen deshalb.",
     ueberfaellig: "überfällig",
     angepasst: "angepasst",
-    preisliste: (jahr) => `Preisliste ${jahr}`,
+    preisliste: (datum) => `Preisliste ab ${datum}`,
     entfaelltStatus: (grund) => `Wird nicht berechnet: Vertrag ist „${grund}“.`,
     abgerechnetAm: (datum) => `Abgerechnet am ${datum} – Preise eingefroren.`,
     rabattZeile: (prozent) => `Rabatt ${prozent} %`,
@@ -3614,9 +3619,14 @@ const de: Uebersetzung = {
     fehlerSpeichern: "Speichern fehlgeschlagen.",
     testHinweis: (n) => `Test-Lizenzen im Zeitraum, die nicht berechnet werden: ${n}`,
     produktlinie: "Produktlinie",
-    jahr: "Jahr",
-    neuesJahr: (neu, alt) => `Liste ${neu} aus ${alt} anlegen`,
-    bestaetigeNeuesJahr: (neu, alt) => `Preisliste ${neu} als Kopie von ${alt} anlegen? Sie gilt für Renewals, die ${neu} fällig werden.`,
+    gueltigAb: "Gültig ab",
+    gueltigAbHinweis: "Maßgeblich ist der Fälligkeitstag des Renewals: Ab diesem Tag gilt die neue Liste, davor die bisherige. Bereits abgerechnete Vorgänge ändern sich nicht.",
+    aktuell: "aktuell",
+    neueListeAb: "Neue Preisliste gültig ab",
+    neueListe: "Anlegen",
+    alleLinien: "für alle Produktlinien",
+    listeGibtEsSchon: "Für dieses Datum gibt es schon eine Preisliste.",
+    bestaetigeNeueListe: (datum, linien) => `Neue Preisliste ab ${datum} für ${linien} anlegen? Sie beginnt als Kopie der davor gültigen Liste.`,
     aufschlag: (linie) => `Aufschlag auf UVP für ${linie}`,
     aufschlagHinweis: "Negativ = Nachlass. Feste Preise unter „Mein VK“ bleiben unverändert.",
     jaehrlich: "Jahrespreise ab dem 2. Jahr (Renewal).",
@@ -5591,7 +5601,7 @@ const en: Uebersetzung = {
     pdfFehltAngaben: "• Tax number or VAT ID is missing (Management → Company → Letterhead).",
     pdfTrotzdem: "Create the PDF anyway?",
     preisExportDatei: "Price_list",
-    preisExport: (jahr) => `Excel export ${jahr}`,
+    preisExport: "Excel export",
     spalteArt: "Type",
     spalteArtikelNr: "Item number",
     spalteAufschlag: "Markup %",
@@ -5608,13 +5618,13 @@ const en: Uebersetzung = {
     hilfe1Titel: "What appears in the list",
     hilfe1Text: "Every active license contract appears 30 days before it ends; use the selection above to look further ahead. Overdue ones stay visible, even if the import has already extended the contract. Test licenses are not charged, “Test (fee-based)” ones are. Cancelled, broken or inactive contracts drop out.",
     hilfe2Titel: "How amounts are calculated",
-    hilfe2Text: "Annual amount = package (Core or bundle) plus every add-on module active on the dongle that is not part of the package. Perpetual is charged with the upgrade contract, Flex with the yearly fee. The price list of the due year applies, otherwise the latest one before it.",
+    hilfe2Text: "Annual amount = package (Core or bundle) plus every add-on module active on the dongle that is not part of the package. Perpetual is charged with the upgrade contract, Flex with the yearly fee. The price list valid on the due date applies (“Valid from” date).",
     hilfe3Titel: "Recipient and selling price",
     hilfe3Text: "If the customer has a subreseller (Management → Customers), the invoice goes to them. The starting point is the recommended retail price (RRP). You can adjust it on four levels, the more specific one wins: markup per product line, fixed price per item, discount per recipient, change on a single position.",
     hilfe4Titel: "Working through the list",
     hilfe4Text: "Expand a row, check it, change price or discount if needed. “Mark as checked” flags it, “Mark as billed” freezes recipient and prices, “Do not charge” removes it. Everything can be reopened. The Excel export includes purchase prices only with “include purchase prices” ticked.",
     hilfe5Titel: "Maintaining the price list",
-    hilfe5Text: "In the “Price list & discounts” tab you change purchase price, RRP and “My price” (empty = RRP plus markup). When exocad publishes a new list, create the new year first, then enter the prices. “Without list price” shows what has no price yet.",
+    hilfe5Text: "In the “Price list & discounts” tab you change purchase price, RRP and “My price” (empty = RRP plus markup). When exocad publishes a new list, pick its start date under “New price list valid from”, create it, then enter the prices. You can also change the start date later. “Without list price” shows what has no price yet.",
     hilfeHinweis: "This prepares billing only: no invoice is created or sent. Purchase prices are visible to admins only. exocad contracts can only be cancelled up to one month before they end – to ask the customer in time, choose “Next 90 days”.",
     horizont30: "Next 30 days",
     horizont90: "Next 90 days",
@@ -5666,7 +5676,7 @@ const en: Uebersetzung = {
     ohneDongleText: "No dongle is linked to this contract, so add-on modules are missing.",
     ueberfaellig: "overdue",
     angepasst: "adjusted",
-    preisliste: (jahr) => `Price list ${jahr}`,
+    preisliste: (datum) => `Price list from ${datum}`,
     entfaelltStatus: (grund) => `Not charged: contract is “${grund}”.`,
     abgerechnetAm: (datum) => `Billed on ${datum} – prices frozen.`,
     rabattZeile: (prozent) => `Discount ${prozent} %`,
@@ -5685,9 +5695,14 @@ const en: Uebersetzung = {
     fehlerSpeichern: "Saving failed.",
     testHinweis: (n) => `Test licenses in this period that are not charged: ${n}`,
     produktlinie: "Product line",
-    jahr: "Year",
-    neuesJahr: (neu, alt) => `Create ${neu} list from ${alt}`,
-    bestaetigeNeuesJahr: (neu, alt) => `Create the ${neu} price list as a copy of ${alt}? It applies to renewals due in ${neu}.`,
+    gueltigAb: "Valid from",
+    gueltigAbHinweis: "The due date of the renewal decides: from this day the new list applies, before it the previous one. Billed entries do not change.",
+    aktuell: "current",
+    neueListeAb: "New price list valid from",
+    neueListe: "Create",
+    alleLinien: "for all product lines",
+    listeGibtEsSchon: "There is already a price list for this date.",
+    bestaetigeNeueListe: (datum, linien) => `Create a new price list from ${datum} for ${linien}? It starts as a copy of the list valid before.`,
     aufschlag: (linie) => `Markup on RRP for ${linie}`,
     aufschlagHinweis: "Negative = reduction. Fixed prices under “My price” stay unchanged.",
     jaehrlich: "Yearly prices from year 2 (renewal).",

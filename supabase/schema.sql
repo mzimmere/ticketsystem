@@ -4042,3 +4042,22 @@ alter table subreseller
   add column if not exists ort text,
   add column if not exists land text,
   add column if not exists ust_id text;
+
+-- ============================================================
+-- 95. Preislisten gelten ab einem frei waehlbaren Datum statt je
+-- Kalenderjahr. jahr wird aus gueltig_ab abgeleitet (Trigger).
+-- ============================================================
+alter table lizenz_preise add column if not exists gueltig_ab date;
+update lizenz_preise set gueltig_ab = make_date(jahr, 1, 1) where gueltig_ab is null;
+alter table lizenz_preise alter column gueltig_ab set not null;
+alter table lizenz_preise drop constraint if exists lizenz_preise_organisation_id_jahr_linie_lizenzmodell_art_s_key;
+alter table lizenz_preise drop constraint if exists lizenz_preise_stand_eindeutig;
+alter table lizenz_preise add constraint lizenz_preise_stand_eindeutig unique (organisation_id, gueltig_ab, linie, lizenzmodell, art, schluessel);
+create or replace function lizenz_preise_stand() returns trigger language plpgsql set search_path = public as $f$
+begin
+  if new.gueltig_ab is null then new.gueltig_ab := make_date(new.jahr, 1, 1); end if;
+  new.jahr := extract(year from new.gueltig_ab);
+  return new;
+end $f$;
+drop trigger if exists lizenz_preise_stand on lizenz_preise;
+create trigger lizenz_preise_stand before insert or update on lizenz_preise for each row execute function lizenz_preise_stand();

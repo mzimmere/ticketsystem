@@ -6,7 +6,7 @@ import { texte } from "../lib/uebersetzungen";
 import { ladeSeiten } from "../lib/ladeSeiten";
 import { sucheTrifft } from "../lib/suche";
 import { lizenzListeExportieren, tagAlsDatumFuerExcel } from "../lib/lizenzExport";
-import {
+import { formatDatum,
   berechne, centAusEingabe, formatEuro, LINIEN_NAMEN, reverseCharge,
   type Aufschlaege, type Berechnung, type Preis,
 } from "../lib/lizenzPreise";
@@ -318,9 +318,10 @@ export default function LizenzAbrechnung({ organisationId }: { organisationId: s
       .flatMap((e) => e.berechnung.linie
         ? e.berechnung.zeilen.filter((z) => z.ohnePreis).map((z) => ({
           linie: e.berechnung.linie!, lizenzmodell: e.berechnung.modell, art: z.art, schluessel: z.schluessel,
+          gueltig_ab: e.berechnung.preisStand,
         }))
         : [])
-      .map((f) => [`${f.linie}|${f.lizenzmodell}|${f.art}|${f.schluessel}`, f] as const),
+      .map((f) => [`${f.gueltig_ab}|${f.linie}|${f.lizenzmodell}|${f.art}|${f.schluessel}`, f] as const),
   ).values()];
 
   async function speichern(e: Eintrag, felder: Partial<Omit<Zeile, "id" | "vertrag_id" | "faellig_am">>) {
@@ -416,7 +417,7 @@ export default function LizenzAbrechnung({ organisationId }: { organisationId: s
       <div className="space-y-3 bg-[var(--bg-muted)] px-4 py-3">
         <p className="text-xs text-[var(--text-faint)]">
           {e.produkt} · {b.modell === "flex" ? "Flex" : "Perpetual"} · {txt.spalteDongle} {e.dongleNr ?? "–"} · {txt.spalteLizenzNr} {e.lizenzNr}
-          {b.preisJahr !== null && ` · ${txt.preisliste(b.preisJahr)}`}
+          {b.preisStand && ` · ${txt.preisliste(formatDatum(b.preisStand))}`}
         </p>
         {e.entfaelltGrund && <p className="text-xs text-[var(--badge-hoch-text)]">{txt.entfaelltStatus(e.entfaelltGrund)}</p>}
         {e.status === "abgerechnet" && e.zeile?.abgerechnet_am && (
