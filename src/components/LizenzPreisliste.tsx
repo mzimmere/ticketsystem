@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Download } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
+import { lizenzListeExportieren } from "../lib/lizenzExport";
 import { useSprache } from "../lib/SpracheContext";
 import { texte } from "../lib/uebersetzungen";
 import {
@@ -44,6 +46,7 @@ export default function LizenzPreisliste({ organisationId, preise, aufschlaege, 
   const [modellWahl, setModell] = useState<Modell>("perpetual");
   const [fehler, setFehler] = useState<string | null>(null);
   const [neuerEmpfaenger, setNeuerEmpfaenger] = useState<string[]>([]);
+  const [exportMitEk, setExportMitEk] = useState(false);
 
   const modelle = (["perpetual", "flex"] as Modell[]).filter((m) =>
     preise.some((p) => p.jahr === jahr && p.linie === linie && p.lizenzmodell === m),
@@ -85,6 +88,34 @@ export default function LizenzPreisliste({ organisationId, preise, aufschlaege, 
     setModell(f.lizenzmodell);
   }
 
+  // Ganze Jahresliste (alle Linien und Lizenzmodelle), in Excel filterbar.
+  function exportieren() {
+    const liste = preise
+      .filter((p) => p.jahr === jahr)
+      .sort((a, b) => LINIEN.indexOf(a.linie) - LINIEN.indexOf(b.linie)
+        || a.lizenzmodell.localeCompare(b.lizenzmodell)
+        || b.art.localeCompare(a.art)
+        || (a.artikel_id ?? "~").localeCompare(b.artikel_id ?? "~", undefined, { numeric: true }));
+    const kopf = [
+      txt.jahr, txt.produktlinie, txt.spalteModell, txt.spalteArt, txt.spalteArtikel, txt.spalteArtikelNr,
+      txt.spalteUvp, txt.spalteAufschlag, txt.spalteMeinVk, txt.spalteVk,
+      ...(exportMitEk ? [txt.spalteEk, txt.spalteMarge] : []),
+    ];
+    const daten = liste.map((p) => {
+      const vk = listenVk(p, aufschlaege);
+      return [
+        String(p.jahr), LINIEN_NAMEN[p.linie], p.lizenzmodell === "flex" ? "Flex" : "Perpetual",
+        p.art === "paket" ? txt.paketEinzahl : txt.modulEinzahl, p.bezeichnung, p.artikel_id,
+        p.uvp_cent / 100, aufschlaege[p.linie] ?? 0, p.vk_cent === null ? null : p.vk_cent / 100, vk / 100,
+        ...(exportMitEk ? [p.ek_cent / 100, (vk - p.ek_cent) / 100] : []),
+      ];
+    });
+    lizenzListeExportieren(
+      { blatt: txt.preisliste(jahr), kopf, datei: `${txt.preisExportDatei}_${jahr}.xlsx` },
+      daten,
+    );
+  }
+
   const mitRabatt = empfaenger.filter(
     (e) => e.art === "subreseller" || rabatte[e.id] !== undefined || neuerEmpfaenger.includes(e.id),
   );
@@ -111,6 +142,17 @@ export default function LizenzPreisliste({ organisationId, preise, aufschlaege, 
             <select value={jahr} onChange={(e) => setJahr(Number(e.target.value))} className={feld} aria-label={txt.jahr}>
               {jahre.map((j) => <option key={j} value={j}>{txt.preisliste(j)}</option>)}
             </select>
+          )}
+          {jahre.length > 0 && (
+            <>
+              <button onClick={exportieren} className={`${feld} flex items-center gap-1.5 hover:bg-[var(--bg-muted)]`}>
+                <Download size={13} /> {txt.preisExport(jahr)}
+              </button>
+              <label className="flex items-center gap-1.5 text-xs text-[var(--text-soft)]">
+                <input type="checkbox" checked={exportMitEk} onChange={(e) => setExportMitEk(e.target.checked)} />
+                {txt.mitEk}
+              </label>
+            </>
           )}
           {jahre.length > 0 && (
             <button onClick={neuesJahr} className={`${feld} ml-auto hover:bg-[var(--bg-muted)]`}>{txt.neuesJahr(jahre[0] + 1, jahre[0])}</button>

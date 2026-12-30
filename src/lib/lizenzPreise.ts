@@ -187,6 +187,13 @@ export function berechne(eingabe: {
   };
 }
 
+// Kunde mit USt-IdNr. im Ausland: die Steuer schuldet der Empfaenger. Eine
+// USt-IdNr. allein genuegt nicht - deutsche Kunden zahlen trotzdem MwSt.
+export function reverseCharge(ustId: string | null | undefined, land: string | null | undefined): boolean {
+  const l = land?.trim();
+  return !!ustId?.trim() && !!l && l !== "Deutschland";
+}
+
 export function formatEuro(cent: number): string {
   return (cent / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }

@@ -2,8 +2,12 @@ import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useSprache } from "../lib/SpracheContext";
 import { texte } from "../lib/uebersetzungen";
+import { LAENDER_MWST } from "../lib/laender";
 
-interface Subreseller {
+const ANSCHRIFT_FELDER = ["strasse", "hausnummer", "plz", "ort", "land", "ust_id"] as const;
+type Anschrift = Record<(typeof ANSCHRIFT_FELDER)[number], string>;
+
+interface Subreseller extends Record<(typeof ANSCHRIFT_FELDER)[number], string | null> {
   id: string;
   name: string;
   email: string;
@@ -17,16 +21,17 @@ export default function SubresellerVerwaltung({ organisationId }: { organisation
   const [neueEmail, setNeueEmail] = useState("");
   const [laedt, setLaedt] = useState(false);
   const [hinweis, setHinweis] = useState<string | null>(null);
+  const [bearbeitet, setBearbeitet] = useState<{ id: string; werte: Anschrift } | null>(null);
 
   useEffect(() => { ladeSubreseller(); }, [organisationId]);
 
   async function ladeSubreseller() {
     const { data } = await supabase
       .from("subreseller")
-      .select("id, name, email")
+      .select(`id, name, email, ${ANSCHRIFT_FELDER.join(", ")}`)
       .eq("organisation_id", organisationId)
       .order("name");
-    setSubreseller(data ?? []);
+    setSubreseller((data ?? []) as unknown as Subreseller[]);
   }
 
   async function anlegen() {
@@ -43,6 +48,29 @@ export default function SubresellerVerwaltung({ organisationId }: { organisation
     setNeuerName(""); setNeueEmail(""); setHinweis(null); ladeSubreseller();
   }
 
+  function bearbeiten(s: Subreseller) {
+    if (bearbeitet?.id === s.id) { setBearbeitet(null); return; }
+    const werte = Object.fromEntries(ANSCHRIFT_FELDER.map((f) => [f, s[f] ?? ""])) as Anschrift;
+    setBearbeitet({ id: s.id, werte });
+    setHinweis(null);
+  }
+
+  async function anschriftSpeichern() {
+    if (!bearbeitet) return;
+    const felder = Object.fromEntries(ANSCHRIFT_FELDER.map((f) => [f, bearbeitet.werte[f].trim() || null]));
+    const { error } = await supabase.from("subreseller").update(felder).eq("id", bearbeitet.id);
+    if (error) { setHinweis(txt.fehler); return; }
+    setBearbeitet(null);
+    setHinweis(null);
+    ladeSubreseller();
+  }
+
+  function setze(feld: keyof Anschrift, wert: string) {
+    setBearbeitet((b) => b && { ...b, werte: { ...b.werte, [feld]: wert } });
+  }
+
+  const eingabe = "rounded border border-[var(--border-input)] bg-[var(--bg-surface)] px-2 py-1.5 text-xs text-[var(--text-strong)]";
+
   async function loeschen(id: string) {
     if (!confirm(txt.loeschenConfirm)) return;
     await supabase.from("subreseller").delete().eq("id", id);
@@ -55,10 +83,29 @@ export default function SubresellerVerwaltung({ organisationId }: { organisation
       <p className="text-xs text-[var(--text-faint)]">{txt.beschreibung}</p>
       <div className="space-y-1.5">
         {subreseller.map((s) => (
-          <div key={s.id} className="flex items-center gap-2 rounded bg-[var(--bg-muted)] px-3 py-1.5">
-            <span className="text-sm font-medium text-[var(--text-strong)]">{s.name}</span>
-            <span className="text-xs text-[var(--text-faint)]">{s.email}</span>
-            <button onClick={() => loeschen(s.id)} className="ml-auto text-[var(--text-faint)] hover:text-red-600">×</button>
+          <div key={s.id} className="rounded bg-[var(--bg-muted)] px-3 py-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium text-[var(--text-strong)]">{s.name}</span>
+              <span className="text-xs text-[var(--text-faint)]">{s.email}</span>
+              <button onClick={() => bearbeiten(s)} aria-expanded={bearbeitet?.id === s.id} className="ml-auto text-xs text-[var(--text-soft)] underline">
+                {s.strasse && s.ort ? txt.anschrift : txt.anschriftFehlt}
+              </button>
+              <button onClick={() => loeschen(s.id)} className="text-[var(--text-faint)] hover:text-red-600">×</button>
+            </div>
+            {bearbeitet?.id === s.id && (
+              <div className="mt-2 grid grid-cols-6 gap-2">
+                <input className={`${eingabe} col-span-4`} placeholder={txt.strasse} aria-label={txt.strasse} value={bearbeitet.werte.strasse} onChange={(e) => setze("strasse", e.target.value)} />
+                <input className={`${eingabe} col-span-2`} placeholder={txt.hausnummer} aria-label={txt.hausnummer} value={bearbeitet.werte.hausnummer} onChange={(e) => setze("hausnummer", e.target.value)} />
+                <input className={`${eingabe} col-span-2`} placeholder={txt.plz} aria-label={txt.plz} value={bearbeitet.werte.plz} onChange={(e) => setze("plz", e.target.value)} />
+                <input className={`${eingabe} col-span-4`} placeholder={txt.ort} aria-label={txt.ort} value={bearbeitet.werte.ort} onChange={(e) => setze("ort", e.target.value)} />
+                <select className={`${eingabe} col-span-3`} aria-label={txt.land} value={bearbeitet.werte.land} onChange={(e) => setze("land", e.target.value)}>
+                  <option value="">{txt.land}</option>
+                  {Object.keys(LAENDER_MWST).map((l) => <option key={l} value={l}>{l}</option>)}
+                </select>
+                <input className={`${eingabe} col-span-3`} placeholder={txt.ustId} aria-label={txt.ustId} value={bearbeitet.werte.ust_id} onChange={(e) => setze("ust_id", e.target.value)} />
+                <button onClick={anschriftSpeichern} className="col-span-6 rounded bg-akzent px-3 py-1.5 text-xs font-medium text-white">{txt.speichern}</button>
+              </div>
+            )}
           </div>
         ))}
         {subreseller.length === 0 && <p className="text-xs text-[var(--text-faint)]">{txt.nochKeineSubreseller}</p>}

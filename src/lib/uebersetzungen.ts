@@ -413,6 +413,16 @@ export interface Uebersetzung {
     keinTarifZugewiesen: string;
   };
   verwaltung: {
+    briefkopfTitel: string;
+    briefkopfHinweis: string;
+    bkFirmierung: string;
+    bkInhaber: string;
+    bkRegister: string;
+    bkUstId: string;
+    bkSteuernummer: string;
+    bkBank: string;
+    bkZahlungshinweis: string;
+    bkFusstext: string;
     titel: string;
     tabFirma: string;
     tabTeam: string;
@@ -1425,6 +1435,39 @@ export interface Uebersetzung {
     formatHinweis: string;
   };
   lizenzAbrechnung: {
+    pdf: string;
+    pdfFehler: string;
+    pdfTitel: string;
+    pdfEntwurf: string;
+    pdfEinleitung: (produkt: string, datum: string) => string;
+    pdfDatum: string;
+    pdfVertragsende: string;
+    pdfEndkunde: string;
+    pdfIhreUstId: string;
+    pdfPos: string;
+    pdfLeistung: string;
+    pdfBetrag: string;
+    pdfZwischensumme: string;
+    pdfReverse: string;
+    pdfZzglUst: string;
+    pdfKeineRechnung: string;
+    pdfSeite: (nr: number, von: number) => string;
+    pdfUstId: string;
+    pdfSteuernr: string;
+    pdfDatei: string;
+    pdfFehltPreis: string;
+    pdfFehltAnschrift: string;
+    pdfFehltAngaben: string;
+    pdfTrotzdem: string;
+    preisExportDatei: string;
+    preisExport: (jahr: number) => string;
+    spalteArt: string;
+    spalteArtikelNr: string;
+    spalteAufschlag: string;
+    paketEinzahl: string;
+    modulEinzahl: string;
+    hilfe6Titel: string;
+    hilfe6Text: string;
     titel: string;
     untertitel: string;
     tabRenewals: string;
@@ -1725,6 +1768,15 @@ export interface Uebersetzung {
     neueStufePlatzhalter: string;
   };
   subresellerVerwaltung: {
+    anschrift: string;
+    anschriftFehlt: string;
+    strasse: string;
+    hausnummer: string;
+    plz: string;
+    ort: string;
+    land: string;
+    ustId: string;
+    speichern: string;
     titel: string;
     beschreibung: string;
     nameErforderlich: string;
@@ -2421,6 +2473,16 @@ const de: Uebersetzung = {
     keinTarifZugewiesen: "Kein Tarif zugewiesen",
   },
   verwaltung: {
+    briefkopfTitel: "Briefkopf & rechtliche Angaben",
+    briefkopfHinweis: "Erscheint auf den PDF-Abrechnungen. Logo, Anschrift, Telefon, E-Mail und Website kommen aus dem Firmenprofil darüber. Nur für Admins sichtbar.",
+    bkFirmierung: "Firmierung (falls abweichend vom Firmennamen)",
+    bkInhaber: "Inhaber / Geschäftsführer",
+    bkRegister: "Registergericht und -nummer",
+    bkUstId: "USt-IdNr.",
+    bkSteuernummer: "Steuernummer",
+    bkBank: "Bank",
+    bkZahlungshinweis: "Zahlungshinweis (z.B. Zahlungsziel)",
+    bkFusstext: "Weiterer rechtlicher Hinweis",
     titel: "Verwaltung",
     tabFirma: "🏢 Firma",
     tabTeam: "👥 Team",
@@ -3433,6 +3495,39 @@ const de: Uebersetzung = {
     formatHinweis: "MP3, WAV oder OGG · max. 1 MB · am besten kurz (unter 2 Sekunden)",
   },
   lizenzAbrechnung: {
+    pdf: "PDF erstellen",
+    pdfFehler: "Das PDF konnte nicht erstellt werden.",
+    pdfTitel: "Abrechnungsübersicht Lizenz-Renewal",
+    pdfEntwurf: "ENTWURF",
+    pdfEinleitung: (produkt, datum) => `Verlängerung von ${produkt} um 12 Monate zum ${datum}:`,
+    pdfDatum: "Datum",
+    pdfVertragsende: "Renewal zum",
+    pdfEndkunde: "Endkunde",
+    pdfIhreUstId: "Ihre USt-IdNr.",
+    pdfPos: "Pos.",
+    pdfLeistung: "Leistung",
+    pdfBetrag: "Betrag netto",
+    pdfZwischensumme: "Zwischensumme",
+    pdfReverse: "Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge).",
+    pdfZzglUst: "Alle Beträge netto, zuzüglich der gesetzlichen Umsatzsteuer, soweit diese anfällt.",
+    pdfKeineRechnung: "Diese Übersicht ist keine Rechnung im Sinne des § 14 UStG.",
+    pdfSeite: (nr, von) => `Seite ${nr} von ${von}`,
+    pdfUstId: "USt-IdNr.",
+    pdfSteuernr: "Steuernr.",
+    pdfDatei: "Abrechnung",
+    pdfFehltPreis: "• Mindestens eine Position hat keinen Preis und erscheint mit 0,00 €.",
+    pdfFehltAnschrift: "• Für den Empfänger ist keine vollständige Anschrift hinterlegt.",
+    pdfFehltAngaben: "• Steuernummer bzw. USt-IdNr. fehlen (Verwaltung → Firma → Briefkopf).",
+    pdfTrotzdem: "PDF trotzdem erstellen?",
+    preisExportDatei: "Preisliste",
+    preisExport: (jahr) => `Excel-Export ${jahr}`,
+    spalteArt: "Art",
+    spalteArtikelNr: "Artikelnummer",
+    spalteAufschlag: "Aufschlag %",
+    paketEinzahl: "Paket",
+    modulEinzahl: "Zusatzmodul",
+    hilfe6Titel: "PDF und Excel",
+    hilfe6Text: "In der aufgeklappten Zeile erzeugt „PDF erstellen“ eine Abrechnungsübersicht mit deinem Logo, deiner Anschrift und den rechtlichen Angaben – nur Verkaufspreise, keine Einkaufspreise. Die Angaben pflegst du unter Verwaltung → Firma → Briefkopf, die Anschrift von Subresellern unter Verwaltung → 🔧 Werkzeuge. Solange ein Vorgang offen ist, steht „Entwurf“ darauf. Die Preisliste eines Jahres exportierst du im Reiter „Preisliste & Rabatte“ als Excel.",
     titel: "Lizenzabrechnung",
     untertitel: "Jährliche exocad-Renewals: was fällig wird und was du dafür verrechnest. Alle Beträge netto.",
     tabRenewals: "Fällige Renewals",
@@ -3538,7 +3633,7 @@ const de: Uebersetzung = {
   },
   howTo: {
     internTitelLizenz: "Lizenzabrechnung (Admins)",
-    internTextLizenz: "Das Lizenzabrechnungs-Symbol in der linken Leiste zeigt die fälligen exocad-Renewals (30 Tage im Voraus) mit berechnetem Verkaufspreis, Einkaufspreis und Marge. Zeile aufklappen, prüfen, als abgerechnet markieren oder als Excel exportieren. Preise und Rabatte pflegst du im Reiter „Preisliste & Rabatte“; die ausführliche Anleitung steht oben auf der Seite.",
+    internTextLizenz: "Das Lizenzabrechnungs-Symbol in der linken Leiste zeigt die fälligen exocad-Renewals (30 Tage im Voraus) mit berechnetem Verkaufspreis, Einkaufspreis und Marge. Zeile aufklappen, prüfen, als abgerechnet markieren, als PDF mit deinem Briefkopf erstellen oder als Excel exportieren. Die rechtlichen Angaben für den Briefkopf trägst du unter Verwaltung → Firma ein. Preise und Rabatte pflegst du im Reiter „Preisliste & Rabatte“ (auch als Excel exportierbar); die ausführliche Anleitung steht oben auf der Seite.",
     internTitel1: "Ticketübersicht",
     internText1: "Alle Anfragen der Firma auf einen Blick. Über die Chips oben filtern (Nur meine, SLA verletzt, Status, Priorität) und über die Suche nach Titel, Kunde, Nr. oder direkt im Nachrichtenverlauf suchen.",
     internTitel2: "Ticket bearbeiten",
@@ -3733,6 +3828,15 @@ const de: Uebersetzung = {
     neueStufePlatzhalter: "Neue Stufe (z.B. Premium)",
   },
   subresellerVerwaltung: {
+    anschrift: "Anschrift",
+    anschriftFehlt: "Anschrift ergänzen",
+    strasse: "Straße",
+    hausnummer: "Nr.",
+    plz: "PLZ",
+    ort: "Ort",
+    land: "Land",
+    ustId: "USt-IdNr.",
+    speichern: "Anschrift speichern",
     titel: "Subreseller",
     beschreibung: "Firmen, die Dongles von euch weiterverkaufen und deren Endkunden ihr betreut. Einem Kunden zuordenbar (Kundenverwaltung) – automatische Mails an diesen Kunden gehen dann an den Subreseller statt an den Endkunden direkt.",
     nameErforderlich: "Name ist erforderlich.",
@@ -4440,6 +4544,16 @@ const en: Uebersetzung = {
     keinTarifZugewiesen: "No plan assigned",
   },
   verwaltung: {
+    briefkopfTitel: "Letterhead & legal details",
+    briefkopfHinweis: "Printed on the PDF statements. Logo, address, phone, e-mail and website come from the company profile above. Visible to admins only.",
+    bkFirmierung: "Legal name (if different from company name)",
+    bkInhaber: "Owner / managing director",
+    bkRegister: "Commercial register and number",
+    bkUstId: "VAT ID",
+    bkSteuernummer: "Tax number",
+    bkBank: "Bank",
+    bkZahlungshinweis: "Payment note (e.g. payment term)",
+    bkFusstext: "Further legal note",
     titel: "Administration",
     tabFirma: "🏢 Company",
     tabTeam: "👥 Team",
@@ -5452,6 +5566,39 @@ const en: Uebersetzung = {
     formatHinweis: "MP3, WAV, or OGG · max. 1 MB · ideally short (under 2 seconds)",
   },
   lizenzAbrechnung: {
+    pdf: "Create PDF",
+    pdfFehler: "The PDF could not be created.",
+    pdfTitel: "License renewal statement",
+    pdfEntwurf: "DRAFT",
+    pdfEinleitung: (produkt, datum) => `Renewal of ${produkt} for 12 months as of ${datum}:`,
+    pdfDatum: "Date",
+    pdfVertragsende: "Renewal date",
+    pdfEndkunde: "End customer",
+    pdfIhreUstId: "Your VAT ID",
+    pdfPos: "No.",
+    pdfLeistung: "Item",
+    pdfBetrag: "Net amount",
+    pdfZwischensumme: "Subtotal",
+    pdfReverse: "Reverse charge: VAT is to be accounted for by the recipient.",
+    pdfZzglUst: "All amounts net, plus statutory VAT where applicable.",
+    pdfKeineRechnung: "This statement is not a VAT invoice.",
+    pdfSeite: (nr, von) => `Page ${nr} of ${von}`,
+    pdfUstId: "VAT ID",
+    pdfSteuernr: "Tax no.",
+    pdfDatei: "Statement",
+    pdfFehltPreis: "• At least one item has no price and will show as 0.00 €.",
+    pdfFehltAnschrift: "• The recipient has no complete postal address.",
+    pdfFehltAngaben: "• Tax number or VAT ID is missing (Management → Company → Letterhead).",
+    pdfTrotzdem: "Create the PDF anyway?",
+    preisExportDatei: "Price_list",
+    preisExport: (jahr) => `Excel export ${jahr}`,
+    spalteArt: "Type",
+    spalteArtikelNr: "Item number",
+    spalteAufschlag: "Markup %",
+    paketEinzahl: "Package",
+    modulEinzahl: "Add-on module",
+    hilfe6Titel: "PDF and Excel",
+    hilfe6Text: "In the expanded row, “Create PDF” produces a statement with your logo, address and legal details – selling prices only, no purchase prices. Maintain these details under Management → Company → Letterhead, and subreseller addresses under Management → 🔧 Tools. While an entry is open it is marked “Draft”. Export a year's price list to Excel in the “Price list & discounts” tab.",
     titel: "License billing",
     untertitel: "Annual exocad renewals: what is due and what you charge for it. All amounts net.",
     tabRenewals: "Due renewals",
@@ -5557,7 +5704,7 @@ const en: Uebersetzung = {
   },
   howTo: {
     internTitelLizenz: "License billing (admins)",
-    internTextLizenz: "The license billing icon in the left bar shows the exocad renewals due (30 days ahead) with calculated selling price, purchase price and margin. Expand a row, check it, mark it as billed or export to Excel. Maintain prices and discounts in the “Price list & discounts” tab; the detailed guide is at the top of the page.",
+    internTextLizenz: "The license billing icon in the left bar shows the exocad renewals due (30 days ahead) with calculated selling price, purchase price and margin. Expand a row, check it, mark it as billed, create a PDF with your letterhead or export to Excel. Enter the legal details for the letterhead under Management → Company. Maintain prices and discounts in the “Price list & discounts” tab (also exportable to Excel); the detailed guide is at the top of the page.",
     internTitel1: "Ticket overview",
     internText1: "All requests for the company at a glance. Filter using the chips at the top (Mine only, SLA breached, status, priority) and search by title, customer, number, or directly within message history.",
     internTitel2: "Editing a ticket",
@@ -5752,6 +5899,15 @@ const en: Uebersetzung = {
     neueStufePlatzhalter: "New tier (e.g. Premium)",
   },
   subresellerVerwaltung: {
+    anschrift: "Address",
+    anschriftFehlt: "Add address",
+    strasse: "Street",
+    hausnummer: "No.",
+    plz: "Postcode",
+    ort: "City",
+    land: "Country",
+    ustId: "VAT ID",
+    speichern: "Save address",
     titel: "Subresellers",
     beschreibung: "Companies that resell your dongles and manage their own end customers. Assignable to a customer (customer management) – automatic emails to that customer then go to the subreseller instead of directly to the end customer.",
     nameErforderlich: "Name is required.",

@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabaseClient";
 import DongleLizenzVerwaltung from "./DongleLizenzVerwaltung";
 import IntegrationenVerwaltung from "./IntegrationenVerwaltung";
 import FirmaTab from "./verwaltung/FirmaTab";
+import BriefkopfAngaben from "./verwaltung/BriefkopfAngaben";
 import TeamTab from "./verwaltung/TeamTab";
 import KundenTab from "./verwaltung/KundenTab";
 import WerkzeugeTab from "./verwaltung/WerkzeugeTab";
@@ -80,6 +81,10 @@ export default function Verwaltung({ rolle, organisationId, onlineIds, initialTa
 
       {aktiveTab === "firma" && organisation && (
         <FirmaTab organisation={organisation} setOrganisation={setOrganisation} />
+      )}
+
+      {aktiveTab === "firma" && organisation && (rolle === "super_admin" || rolle === "org_admin") && (
+        <BriefkopfAngaben organisationId={organisation.id} />
       )}
 
       {aktiveTab === "team" && organisationId && (

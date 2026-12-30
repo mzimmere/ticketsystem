@@ -4009,3 +4009,36 @@ grant execute on function get_team_mit_email(uuid), tickets_uebertragen(uuid, uu
 
 revoke execute on function get_kunde_id_by_email(uuid, text), customizer_usage_report(integer) from public, anon, authenticated;
 grant execute on function get_kunde_id_by_email(uuid, text), customizer_usage_report(integer) to service_role;
+
+-- ============================================================
+-- 94. PDF zur Lizenzabrechnung: rechtliche Angaben und Bankverbindung je Firma
+-- (eigene Tabelle, nur Admins - organisationen ist auch fuer Kunden lesbar)
+-- und Postanschrift fuer Subreseller.
+-- ============================================================
+create table if not exists firma_briefkopf (
+  organisation_id uuid primary key references organisationen(id) on delete cascade,
+  firmierung text,
+  inhaber text,
+  ust_id text,
+  steuernummer text,
+  register text,
+  bank text,
+  iban text,
+  bic text,
+  zahlungshinweis text,
+  fusstext text
+);
+alter table firma_briefkopf enable row level security;
+revoke all on firma_briefkopf from anon;
+drop policy if exists firma_briefkopf_admin on firma_briefkopf;
+create policy firma_briefkopf_admin on firma_briefkopf for all to authenticated
+  using (current_user_rolle() = 'super_admin' or (organisation_id = current_user_org() and current_user_rolle() = 'org_admin') or hat_firmenzugriff(organisation_id, array['org_admin']::user_rolle[]))
+  with check (current_user_rolle() = 'super_admin' or (organisation_id = current_user_org() and current_user_rolle() = 'org_admin') or hat_firmenzugriff(organisation_id, array['org_admin']::user_rolle[]));
+
+alter table subreseller
+  add column if not exists strasse text,
+  add column if not exists hausnummer text,
+  add column if not exists plz text,
+  add column if not exists ort text,
+  add column if not exists land text,
+  add column if not exists ust_id text;

@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Download, Euro, ShoppingCart, TrendingUp } from "lucide-react";
+import { ChevronDown, ChevronRight, Download, Euro, FileText, ShoppingCart, TrendingUp } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import { useSprache } from "../lib/SpracheContext";
 import { texte } from "../lib/uebersetzungen";
@@ -7,12 +7,13 @@ import { ladeSeiten } from "../lib/ladeSeiten";
 import { sucheTrifft } from "../lib/suche";
 import { lizenzListeExportieren, tagAlsDatumFuerExcel } from "../lib/lizenzExport";
 import {
-  berechne, centAusEingabe, formatEuro, LINIEN_NAMEN,
+  berechne, centAusEingabe, formatEuro, LINIEN_NAMEN, reverseCharge,
   type Aufschlaege, type Berechnung, type Preis,
 } from "../lib/lizenzPreise";
 import KennzahlKarte from "./KennzahlKarte";
 import KonfigurationsHilfe from "./KonfigurationsHilfe";
 import LizenzPreisliste, { type FehlenderPreis } from "./LizenzPreisliste";
+import { vorgangPdfErzeugen } from "../lib/lizenzVorgangPdf";
 
 type Status = "offen" | "geprueft" | "abgerechnet" | "entfaellt";
 type StatusFilter = "zuErledigen" | Status | "alle";
@@ -35,6 +36,8 @@ interface Kunde {
   firmenname: string | null;
   subreseller_id: string | null;
   mwst_satz: number | null;
+  ust_id: string | null;
+  land: string | null;
 }
 
 interface Empfaenger {
@@ -53,6 +56,7 @@ interface Snapshot {
   lizenzNr: string;
   dongleNr: string | null;
   mwst: number | null;
+  reverseCharge?: boolean;
 }
 
 interface Zeile {
@@ -164,7 +168,7 @@ async function datenLaden(organisationId: string): Promise<Daten> {
   for (const teil of inTeilen(kundeIds, 100)) {
     const { data } = await supabase
       .from("profiles")
-      .select("id, name, firmenname, subreseller_id, mwst_satz")
+      .select("id, name, firmenname, subreseller_id, mwst_satz, ust_id, land")
       .in("id", teil);
     kunden.push(...((data ?? []) as Kunde[]));
   }
@@ -228,13 +232,16 @@ function eintraegeBauen(daten: Daten, keinStatus: string): Eintrag[] {
         : empfaenger ? daten.rabatte[empfaenger.id] ?? 0 : 0,
     });
 
+    const steuerUmkehr = empfaenger?.art === "kunde" && reverseCharge(kunde?.ust_id, kunde?.land);
+
     return {
       key, zeile, vertrag, faellig_am: faelligAm,
       status: entfaelltGrund ? "entfaellt" : zeile?.status ?? "offen",
       entfaelltGrund, attribut: vertrag.lizenz_attribut, berechnung, empfaenger, kundeName,
       produkt: vertrag.produkt_name, lizenzNr: vertrag.lizenz_seriennummer,
       dongleNr: vertrag.dongle_id ? daten.dongles[vertrag.dongle_id] ?? null : null,
-      mwst: empfaenger?.art === "kunde" ? kunde?.mwst_satz ?? null : null,
+      mwst: empfaenger?.art === "kunde" ? (steuerUmkehr ? 0 : kunde?.mwst_satz ?? null) : null,
+      reverseCharge: steuerUmkehr,
     };
   }
 
@@ -269,6 +276,7 @@ export default function LizenzAbrechnung({ organisationId }: { organisationId: s
   const [suche, setSuche] = useState("");
   const [offen, setOffen] = useState<string | null>(null);
   const [exportMitEk, setExportMitEk] = useState(false);
+  const [pdfLaedt, setPdfLaedt] = useState<string | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
 
   const laden = useCallback(async () => {
@@ -341,7 +349,7 @@ export default function LizenzAbrechnung({ organisationId }: { organisationId: s
     if (!window.confirm(txt.bestaetigeAbrechnen(formatEuro(e.berechnung.vk_cent), e.empfaenger!.name) + warnung)) return;
     const snapshot: Snapshot = {
       berechnung: e.berechnung, empfaenger: e.empfaenger, kundeName: e.kundeName, produkt: e.produkt,
-      lizenzNr: e.lizenzNr, dongleNr: e.dongleNr, mwst: e.mwst,
+      lizenzNr: e.lizenzNr, dongleNr: e.dongleNr, mwst: e.mwst, reverseCharge: e.reverseCharge,
     };
     speichern(e, { status: "abgerechnet", snapshot, abgerechnet_am: new Date().toISOString() });
   }
@@ -349,6 +357,23 @@ export default function LizenzAbrechnung({ organisationId }: { organisationId: s
   function wiederOeffnen(e: Eintrag) {
     if (e.status === "abgerechnet" && !window.confirm(txt.bestaetigeZurueck)) return;
     speichern(e, { status: "offen", snapshot: null, abgerechnet_am: null });
+  }
+
+  async function pdf(e: Eintrag) {
+    setFehler(null);
+    setPdfLaedt(e.key);
+    try {
+      await vorgangPdfErzeugen(organisationId, {
+        berechnung: e.berechnung, empfaenger: e.empfaenger!, kundeName: e.kundeName, produkt: e.produkt,
+        lizenzNr: e.lizenzNr, dongleNr: e.dongleNr, mwst: e.mwst, reverseCharge: !!e.reverseCharge,
+        faelligAm: e.faellig_am, entwurf: e.status === "offen",
+      }, txt);
+    } catch (err) {
+      console.error(err);
+      setFehler(txt.pdfFehler);
+    } finally {
+      setPdfLaedt(null);
+    }
   }
 
   const statusNamen: Record<Status, string> = {
@@ -469,6 +494,7 @@ export default function LizenzAbrechnung({ organisationId }: { organisationId: s
           </table>
         </div>
         {e.empfaenger?.art === "subreseller" && <p className="text-xs text-[var(--text-faint)]">{txt.keineMwst}</p>}
+        {e.reverseCharge && <p className="text-xs text-[var(--text-faint)]">{txt.pdfReverse}</p>}
         {b.paketUnbekannt && <p className="text-xs text-[var(--badge-hoch-text)]">{txt.paketUnbekanntText}</p>}
         {!e.dongleNr && <p className="text-xs text-[var(--badge-hoch-text)]">{txt.ohneDongleText}</p>}
 
@@ -501,6 +527,16 @@ export default function LizenzAbrechnung({ organisationId }: { organisationId: s
               <button className={knopf} onClick={() => speichern(e, { status: "entfaellt" })}>{txt.nichtBerechnen}</button>
             </>
           )}
+          {e.status !== "entfaellt" && (
+            <button
+              className={`${knopf} flex items-center gap-1.5`}
+              disabled={!e.empfaenger || pdfLaedt === e.key}
+              title={e.empfaenger ? undefined : txt.keinKunde}
+              onClick={() => pdf(e)}
+            >
+              <FileText size={13} /> {txt.pdf}
+            </button>
+          )}
           {(e.status === "abgerechnet" || (e.status === "entfaellt" && !e.entfaelltGrund)) && (
             <button className={knopf} onClick={() => wiederOeffnen(e)}>{txt.zurueckAufOffen}</button>
           )}
@@ -524,6 +560,7 @@ export default function LizenzAbrechnung({ organisationId }: { organisationId: s
           { nr: 3, titel: txt.hilfe3Titel, beschreibung: txt.hilfe3Text },
           { nr: 4, titel: txt.hilfe4Titel, beschreibung: txt.hilfe4Text },
           { nr: 5, titel: txt.hilfe5Titel, beschreibung: txt.hilfe5Text },
+          { nr: 6, titel: txt.hilfe6Titel, beschreibung: txt.hilfe6Text },
         ]}
         hinweis={txt.hilfeHinweis}
       />
