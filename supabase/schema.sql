@@ -3868,3 +3868,100 @@ alter table lizenz_vertraege add column if not exists auto_renewal_datum date;
 alter table import_protokoll drop constraint import_protokoll_art_check;
 alter table import_protokoll add constraint import_protokoll_art_check
   check (art in ('dongle', 'lizenz', 'auto_renewal'));
+
+-- ============================================================
+-- 92. Lizenzabrechnung: jaehrliche exocad-Renewals. Preisliste (EK/UVP je
+-- Jahr, Linie, Lizenzmodell), Aufschlag je Linie, Rabatt je
+-- Rechnungsempfaenger (Kunde oder Subreseller) und die Abrechnungs-
+-- positionen. Alles nur fuer Admins lesbar. Die Preise selbst sind
+-- vertraulich und stehen bewusst NUR in der Datenbank, nicht im Repo.
+-- ============================================================
+create table if not exists lizenz_preise (
+  id uuid primary key default gen_random_uuid(),
+  organisation_id uuid not null references organisationen(id) on delete cascade,
+  jahr integer not null,
+  linie text not null check (linie in ('dentalcad', 'chairside', 'exoplan')),
+  lizenzmodell text not null check (lizenzmodell in ('perpetual', 'flex')),
+  art text not null check (art in ('paket', 'modul')),
+  schluessel text not null,
+  bezeichnung text not null,
+  artikel_id text,
+  ek_cent integer not null default 0,
+  uvp_cent integer not null default 0,
+  vk_cent integer,
+  unique (organisation_id, jahr, linie, lizenzmodell, art, schluessel)
+);
+
+create table if not exists lizenz_preis_aufschlaege (
+  organisation_id uuid not null references organisationen(id) on delete cascade,
+  linie text not null check (linie in ('dentalcad', 'chairside', 'exoplan')),
+  prozent numeric(6,2) not null default 0,
+  primary key (organisation_id, linie)
+);
+
+create table if not exists lizenz_rabatte (
+  organisation_id uuid not null references organisationen(id) on delete cascade,
+  empfaenger_id uuid not null,
+  prozent numeric(5,2) not null default 0,
+  primary key (organisation_id, empfaenger_id)
+);
+
+create table if not exists lizenz_abrechnungen (
+  id uuid primary key default gen_random_uuid(),
+  organisation_id uuid not null references organisationen(id) on delete cascade,
+  vertrag_id uuid references lizenz_vertraege(id) on delete set null,
+  faellig_am date not null,
+  status text not null default 'offen' check (status in ('offen', 'geprueft', 'abgerechnet', 'entfaellt')),
+  anpassungen jsonb not null default '{}'::jsonb,
+  rabatt_prozent numeric(5,2),
+  snapshot jsonb,
+  abgerechnet_am timestamptz,
+  erstellt_am timestamptz not null default now(),
+  unique (vertrag_id, faellig_am)
+);
+create index if not exists lizenz_abrechnungen_org_idx on lizenz_abrechnungen (organisation_id, faellig_am);
+
+do $$
+declare t text;
+begin
+  foreach t in array array['lizenz_preise', 'lizenz_preis_aufschlaege', 'lizenz_rabatte', 'lizenz_abrechnungen'] loop
+    execute format('alter table %I enable row level security', t);
+    execute format('drop policy if exists %I on %I', t || '_admin', t);
+    execute format($p$create policy %I on %I for all to authenticated
+      using (current_user_rolle() = 'super_admin' or (organisation_id = current_user_org() and current_user_rolle() = 'org_admin') or hat_firmenzugriff(organisation_id, array['org_admin']::user_rolle[]))
+      with check (current_user_rolle() = 'super_admin' or (organisation_id = current_user_org() and current_user_rolle() = 'org_admin') or hat_firmenzugriff(organisation_id, array['org_admin']::user_rolle[]))$p$,
+      t || '_admin', t);
+  end loop;
+end $$;
+
+-- Verlaengert der Import einen Vertrag, waere das faellige Renewal sonst aus
+-- der Liste verschwunden. SECURITY DEFINER, weil auch Techniker importieren,
+-- die auf die Abrechnung selbst keinen Zugriff haben.
+create or replace function lizenz_vertraege_renewal_sichern() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if old.vertrag_ende is null or new.vertrag_ende is null or new.vertrag_ende = old.vertrag_ende then
+    return new;
+  end if;
+  if abs(new.vertrag_ende - old.vertrag_ende) <= 180 then
+    -- reine Datumskorrektur: offene Position mitziehen
+    update public.lizenz_abrechnungen a set faellig_am = new.vertrag_ende
+     where a.vertrag_id = new.id and a.faellig_am = old.vertrag_ende and a.status <> 'abgerechnet'
+       and not exists (select 1 from public.lizenz_abrechnungen b where b.vertrag_id = new.id and b.faellig_am = new.vertrag_ende);
+  elsif new.vertrag_ende > old.vertrag_ende
+        and new.status = 'Active'
+        and new.lizenz_attribut is distinct from 'Test'
+        and old.vertrag_ende between current_date - 120 and current_date + 90 then
+    insert into public.lizenz_abrechnungen (organisation_id, vertrag_id, faellig_am)
+    values (new.organisation_id, new.id, old.vertrag_ende)
+    on conflict (vertrag_id, faellig_am) do nothing;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function lizenz_vertraege_renewal_sichern() from public, anon, authenticated;
+
+drop trigger if exists lizenz_vertraege_renewal_sichern_trigger on lizenz_vertraege;
+create trigger lizenz_vertraege_renewal_sichern_trigger
+  after update of vertrag_ende on lizenz_vertraege
+  for each row execute function lizenz_vertraege_renewal_sichern();

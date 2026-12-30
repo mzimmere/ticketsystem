@@ -44,6 +44,8 @@ export interface Uebersetzung {
     zurueckZumLogin: string;
   };
   startseite: {
+    lizenzAbrechnung: string;
+    lizenzAbrechnungSub: string;
     gutenMorgen: string;
     gutenTag: string;
     gutenAbend: string;
@@ -1422,7 +1424,113 @@ export interface Uebersetzung {
     fehlerUploadTemplate: string;
     formatHinweis: string;
   };
+  lizenzAbrechnung: {
+    titel: string;
+    untertitel: string;
+    tabRenewals: string;
+    tabPreise: string;
+    laedt: string;
+    anleitungTitel: string;
+    hilfe1Titel: string;
+    hilfe1Text: string;
+    hilfe2Titel: string;
+    hilfe2Text: string;
+    hilfe3Titel: string;
+    hilfe3Text: string;
+    hilfe4Titel: string;
+    hilfe4Text: string;
+    hilfe5Titel: string;
+    hilfe5Text: string;
+    hilfeHinweis: string;
+    horizont30: string;
+    horizont90: string;
+    horizont365: string;
+    statusZuErledigen: string;
+    statusOffen: string;
+    statusGeprueft: string;
+    statusAbgerechnet: string;
+    statusEntfaellt: string;
+    statusAlle: string;
+    ohneStatus: string;
+    alleEmpfaenger: string;
+    suchePlatzhalter: string;
+    excel: string;
+    mitEk: string;
+    kpiVerkauf: string;
+    kpiEinkauf: string;
+    kpiMarge: string;
+    keineEintraege: string;
+    spalteEmpfaenger: string;
+    spalteKunde: string;
+    spalteLizenz: string;
+    spalteDongle: string;
+    spalteLizenzNr: string;
+    spalteProdukt: string;
+    spalteModell: string;
+    spalteFaellig: string;
+    spalteStand: string;
+    spaltePositionen: string;
+    spaltePosition: string;
+    spalteEk: string;
+    spalteUvp: string;
+    spalteVk: string;
+    spalteListe: string;
+    spalteRabatt: string;
+    spalteMarge: string;
+    spalteArtikel: string;
+    spalteMeinVk: string;
+    exportBlatt: string;
+    exportDatei: string;
+    details: string;
+    fuerKunde: (name: string) => string;
+    plusModule: (n: number) => string;
+    keinKunde: string;
+    warnOhnePreis: string;
+    warnPaket: string;
+    warnDongle: string;
+    paketUnbekanntText: string;
+    ohneDongleText: string;
+    ueberfaellig: string;
+    angepasst: string;
+    preisliste: (jahr: number) => string;
+    entfaelltStatus: (grund: string) => string;
+    abgerechnetAm: (datum: string) => string;
+    rabattZeile: (prozent: number) => string;
+    netto: string;
+    mwst: (prozent: number) => string;
+    brutto: string;
+    keineMwst: string;
+    rabattFeld: string;
+    alsGeprueft: string;
+    alsAbgerechnet: string;
+    nichtBerechnen: string;
+    zurueckAufOffen: string;
+    bestaetigeAbrechnen: (betrag: string, empfaenger: string) => string;
+    bestaetigeOhnePreis: string;
+    bestaetigeZurueck: string;
+    fehlerSpeichern: string;
+    testHinweis: (n: number) => string;
+    produktlinie: string;
+    jahr: string;
+    neuesJahr: (neu: number, alt: number) => string;
+    bestaetigeNeuesJahr: (neu: number, alt: number) => string;
+    aufschlag: (linie: string) => string;
+    aufschlagHinweis: string;
+    jaehrlich: string;
+    pakete: string;
+    zusatzmodule: string;
+    keinePreisliste: string;
+    ohnePreisTitel: string;
+    ohnePreisText: string;
+    preisAnlegen: string;
+    rabattTitel: string;
+    rabattText: string;
+    empfaengerWaehlen: string;
+    subreseller: string;
+  };
   howTo: {
+    internTitelLizenz: string;
+    internTextLizenz: string;
     internTitel1: string;
     internText1: string;
     internTitel2: string;
@@ -1944,6 +2052,8 @@ const de: Uebersetzung = {
     zurueckZumLogin: "← Zurück zum Login",
   },
   startseite: {
+    lizenzAbrechnung: "Lizenzabrechnung",
+    lizenzAbrechnungSub: "Fällige exocad-Renewals",
     gutenMorgen: "Guten Morgen",
     gutenTag: "Guten Tag",
     gutenAbend: "Guten Abend",
@@ -3322,7 +3432,113 @@ const de: Uebersetzung = {
     fehlerUploadTemplate: "Upload fehlgeschlagen: {fehler}",
     formatHinweis: "MP3, WAV oder OGG · max. 1 MB · am besten kurz (unter 2 Sekunden)",
   },
+  lizenzAbrechnung: {
+    titel: "Lizenzabrechnung",
+    untertitel: "Jährliche exocad-Renewals: was fällig wird und was du dafür verrechnest. Alle Beträge netto.",
+    tabRenewals: "Fällige Renewals",
+    tabPreise: "Preisliste & Rabatte",
+    laedt: "Lädt…",
+    anleitungTitel: "So funktioniert die Lizenzabrechnung",
+    hilfe1Titel: "Was in der Liste erscheint",
+    hilfe1Text: "Jeder aktive Lizenzvertrag erscheint 30 Tage vor seinem Vertragsende; mit der Auswahl oben schaust du weiter voraus. Überfällige bleiben sichtbar, auch wenn der Import den Vertrag schon verlängert hat. Test-Lizenzen werden nicht berechnet, „Test (fee-based)“ schon. Gekündigte, defekte oder inaktive Verträge entfallen.",
+    hilfe2Titel: "So wird gerechnet",
+    hilfe2Text: "Jahresbetrag = Paket (Core oder Bundle) plus jedes am Dongle aktive Zusatzmodul, das nicht im Paket steckt. Perpetual wird mit dem Upgrade-Vertrag berechnet, Flex mit der Jahresgebühr. Es gilt die Preisliste des Fälligkeitsjahres, sonst die letzte davor.",
+    hilfe3Titel: "Rechnungsempfänger und Verkaufspreis",
+    hilfe3Text: "Hat der Kunde einen Subreseller (Verwaltung → Kunden), geht die Rechnung an diesen. Ausgangspunkt ist der empfohlene Verkaufspreis (UVP). Anpassen kannst du in vier Stufen, die genauere gewinnt: Aufschlag je Produktlinie, fester Preis je Artikel, Rabatt je Empfänger, Änderung an der einzelnen Position.",
+    hilfe4Titel: "Abarbeiten",
+    hilfe4Text: "Zeile aufklappen, prüfen, bei Bedarf Preis oder Rabatt ändern. „Als geprüft“ merkt sie vor, „Als abgerechnet“ friert Empfänger und Preise ein, „Nicht berechnen“ nimmt sie heraus. Alles lässt sich wieder öffnen. Der Excel-Export enthält Einkaufspreise nur mit dem Haken „mit Einkaufspreisen“.",
+    hilfe5Titel: "Preisliste pflegen",
+    hilfe5Text: "Im Reiter „Preisliste & Rabatte“ änderst du Einkaufspreis, UVP und „Mein VK“ (leer = UVP plus Aufschlag). Kommt eine neue exocad-Liste, zuerst die neue Jahresliste anlegen und dann die Preise eintragen. Unter „Ohne Listenpreis“ steht, was noch keinen Preis hat.",
+    hilfeHinweis: "Dies ist eine Rechnungsvorbereitung: Es wird keine Rechnung erzeugt oder verschickt. Einkaufspreise sind nur für Admins sichtbar. Bei exocad kann nur bis einen Monat vor Vertragsende gekündigt werden – willst du den Kunden vorher fragen, wähle „Nächste 90 Tage“.",
+    horizont30: "Nächste 30 Tage",
+    horizont90: "Nächste 90 Tage",
+    horizont365: "Nächste 12 Monate",
+    statusZuErledigen: "Zu erledigen",
+    statusOffen: "offen",
+    statusGeprueft: "geprüft",
+    statusAbgerechnet: "abgerechnet",
+    statusEntfaellt: "entfällt",
+    statusAlle: "Alle",
+    ohneStatus: "ohne Status",
+    alleEmpfaenger: "Alle Empfänger",
+    suchePlatzhalter: "Kunde, Dongle, Lizenznummer …",
+    excel: "Excel-Export",
+    mitEk: "mit Einkaufspreisen",
+    kpiVerkauf: "Verkauf (netto)",
+    kpiEinkauf: "Einkauf bei exocad",
+    kpiMarge: "Marge",
+    keineEintraege: "Für diese Auswahl ist nichts fällig.",
+    spalteEmpfaenger: "Rechnung an",
+    spalteKunde: "Kunde",
+    spalteLizenz: "Lizenz",
+    spalteDongle: "Dongle",
+    spalteLizenzNr: "Lizenznummer",
+    spalteProdukt: "Produkt",
+    spalteModell: "Lizenzmodell",
+    spalteFaellig: "Fällig",
+    spalteStand: "Stand",
+    spaltePositionen: "Positionen",
+    spaltePosition: "Position",
+    spalteEk: "EK",
+    spalteUvp: "UVP",
+    spalteVk: "VK netto",
+    spalteListe: "Summe vor Rabatt",
+    spalteRabatt: "Rabatt %",
+    spalteMarge: "Marge",
+    spalteArtikel: "Artikel",
+    spalteMeinVk: "Mein VK",
+    exportBlatt: "Lizenzabrechnung",
+    exportDatei: "lizenzabrechnung",
+    details: "Details",
+    fuerKunde: (name) => `für ${name}`,
+    plusModule: (n) => (n === 1 ? "+ 1 Modul" : `+ ${n} Module`),
+    keinKunde: "Kein Kunde zugeordnet",
+    warnOhnePreis: "Ohne Listenpreis",
+    warnPaket: "Paket unbekannt",
+    warnDongle: "Module unbekannt",
+    paketUnbekanntText: "Der Inhalt dieses Pakets steht in keiner Preisliste. Zusatzmodule werden deshalb nicht einzeln berechnet.",
+    ohneDongleText: "Dem Vertrag ist kein Dongle zugeordnet, Zusatzmodule fehlen deshalb.",
+    ueberfaellig: "überfällig",
+    angepasst: "angepasst",
+    preisliste: (jahr) => `Preisliste ${jahr}`,
+    entfaelltStatus: (grund) => `Wird nicht berechnet: Vertrag ist „${grund}“.`,
+    abgerechnetAm: (datum) => `Abgerechnet am ${datum} – Preise eingefroren.`,
+    rabattZeile: (prozent) => `Rabatt ${prozent} %`,
+    netto: "Netto",
+    mwst: (prozent) => `MwSt. ${prozent} %`,
+    brutto: "Brutto",
+    keineMwst: "Für Subreseller ist kein MwSt.-Satz hinterlegt, daher nur netto.",
+    rabattFeld: "Rabatt %",
+    alsGeprueft: "Als geprüft",
+    alsAbgerechnet: "Als abgerechnet",
+    nichtBerechnen: "Nicht berechnen",
+    zurueckAufOffen: "Wieder öffnen",
+    bestaetigeAbrechnen: (betrag, empfaenger) => `${betrag} netto an ${empfaenger} als abgerechnet markieren? Die Preise werden dabei eingefroren.`,
+    bestaetigeOhnePreis: "Achtung: Mindestens eine Position hat keinen Preis und geht mit 0 € ein.",
+    bestaetigeZurueck: "Abrechnung wieder öffnen? Die eingefrorenen Preise werden verworfen und neu berechnet.",
+    fehlerSpeichern: "Speichern fehlgeschlagen.",
+    testHinweis: (n) => `Test-Lizenzen im Zeitraum, die nicht berechnet werden: ${n}`,
+    produktlinie: "Produktlinie",
+    jahr: "Jahr",
+    neuesJahr: (neu, alt) => `Liste ${neu} aus ${alt} anlegen`,
+    bestaetigeNeuesJahr: (neu, alt) => `Preisliste ${neu} als Kopie von ${alt} anlegen? Sie gilt für Renewals, die ${neu} fällig werden.`,
+    aufschlag: (linie) => `Aufschlag auf UVP für ${linie}`,
+    aufschlagHinweis: "Negativ = Nachlass. Feste Preise unter „Mein VK“ bleiben unverändert.",
+    jaehrlich: "Jahrespreise ab dem 2. Jahr (Renewal).",
+    pakete: "Pakete",
+    zusatzmodule: "Zusatzmodule",
+    keinePreisliste: "Noch keine Preisliste hinterlegt.",
+    ohnePreisTitel: "Ohne Listenpreis",
+    ohnePreisText: "Kommt bei fälligen Lizenzen vor, steht aber in keiner Preisliste und zählt derzeit 0 €.",
+    preisAnlegen: "Preis anlegen",
+    rabattTitel: "Rabatt je Rechnungsempfänger",
+    rabattText: "Gilt für jede Abrechnung dieses Empfängers, solange an der Position nichts anderes eingetragen ist.",
+    empfaengerWaehlen: "Empfänger hinzufügen …",
+    subreseller: "Subreseller",
+  },
   howTo: {
+    internTitelLizenz: "Lizenzabrechnung (Admins)",
+    internTextLizenz: "Das Lizenzabrechnungs-Symbol in der linken Leiste zeigt die fälligen exocad-Renewals (30 Tage im Voraus) mit berechnetem Verkaufspreis, Einkaufspreis und Marge. Zeile aufklappen, prüfen, als abgerechnet markieren oder als Excel exportieren. Preise und Rabatte pflegst du im Reiter „Preisliste & Rabatte“; die ausführliche Anleitung steht oben auf der Seite.",
     internTitel1: "Ticketübersicht",
     internText1: "Alle Anfragen der Firma auf einen Blick. Über die Chips oben filtern (Nur meine, SLA verletzt, Status, Priorität) und über die Suche nach Titel, Kunde, Nr. oder direkt im Nachrichtenverlauf suchen.",
     internTitel2: "Ticket bearbeiten",
@@ -3855,6 +4071,8 @@ const en: Uebersetzung = {
     zurueckZumLogin: "← Back to login",
   },
   startseite: {
+    lizenzAbrechnung: "License billing",
+    lizenzAbrechnungSub: "Due exocad renewals",
     gutenMorgen: "Good morning",
     gutenTag: "Good afternoon",
     gutenAbend: "Good evening",
@@ -5233,7 +5451,113 @@ const en: Uebersetzung = {
     fehlerUploadTemplate: "Upload failed: {fehler}",
     formatHinweis: "MP3, WAV, or OGG · max. 1 MB · ideally short (under 2 seconds)",
   },
+  lizenzAbrechnung: {
+    titel: "License billing",
+    untertitel: "Annual exocad renewals: what is due and what you charge for it. All amounts net.",
+    tabRenewals: "Due renewals",
+    tabPreise: "Price list & discounts",
+    laedt: "Loading…",
+    anleitungTitel: "How license billing works",
+    hilfe1Titel: "What appears in the list",
+    hilfe1Text: "Every active license contract appears 30 days before it ends; use the selection above to look further ahead. Overdue ones stay visible, even if the import has already extended the contract. Test licenses are not charged, “Test (fee-based)” ones are. Cancelled, broken or inactive contracts drop out.",
+    hilfe2Titel: "How amounts are calculated",
+    hilfe2Text: "Annual amount = package (Core or bundle) plus every add-on module active on the dongle that is not part of the package. Perpetual is charged with the upgrade contract, Flex with the yearly fee. The price list of the due year applies, otherwise the latest one before it.",
+    hilfe3Titel: "Recipient and selling price",
+    hilfe3Text: "If the customer has a subreseller (Management → Customers), the invoice goes to them. The starting point is the recommended retail price (RRP). You can adjust it on four levels, the more specific one wins: markup per product line, fixed price per item, discount per recipient, change on a single position.",
+    hilfe4Titel: "Working through the list",
+    hilfe4Text: "Expand a row, check it, change price or discount if needed. “Mark as checked” flags it, “Mark as billed” freezes recipient and prices, “Do not charge” removes it. Everything can be reopened. The Excel export includes purchase prices only with “include purchase prices” ticked.",
+    hilfe5Titel: "Maintaining the price list",
+    hilfe5Text: "In the “Price list & discounts” tab you change purchase price, RRP and “My price” (empty = RRP plus markup). When exocad publishes a new list, create the new year first, then enter the prices. “Without list price” shows what has no price yet.",
+    hilfeHinweis: "This prepares billing only: no invoice is created or sent. Purchase prices are visible to admins only. exocad contracts can only be cancelled up to one month before they end – to ask the customer in time, choose “Next 90 days”.",
+    horizont30: "Next 30 days",
+    horizont90: "Next 90 days",
+    horizont365: "Next 12 months",
+    statusZuErledigen: "To do",
+    statusOffen: "open",
+    statusGeprueft: "checked",
+    statusAbgerechnet: "billed",
+    statusEntfaellt: "not charged",
+    statusAlle: "All",
+    ohneStatus: "no status",
+    alleEmpfaenger: "All recipients",
+    suchePlatzhalter: "Customer, dongle, license number …",
+    excel: "Excel export",
+    mitEk: "include purchase prices",
+    kpiVerkauf: "Sales (net)",
+    kpiEinkauf: "Purchase from exocad",
+    kpiMarge: "Margin",
+    keineEintraege: "Nothing is due for this selection.",
+    spalteEmpfaenger: "Invoice to",
+    spalteKunde: "Customer",
+    spalteLizenz: "License",
+    spalteDongle: "Dongle",
+    spalteLizenzNr: "License number",
+    spalteProdukt: "Product",
+    spalteModell: "License model",
+    spalteFaellig: "Due",
+    spalteStand: "State",
+    spaltePositionen: "Items",
+    spaltePosition: "Item",
+    spalteEk: "Purchase",
+    spalteUvp: "RRP",
+    spalteVk: "Price net",
+    spalteListe: "Total before discount",
+    spalteRabatt: "Discount %",
+    spalteMarge: "Margin",
+    spalteArtikel: "Item",
+    spalteMeinVk: "My price",
+    exportBlatt: "License billing",
+    exportDatei: "license-billing",
+    details: "Details",
+    fuerKunde: (name) => `for ${name}`,
+    plusModule: (n) => (n === 1 ? "+ 1 module" : `+ ${n} modules`),
+    keinKunde: "No customer assigned",
+    warnOhnePreis: "No list price",
+    warnPaket: "Unknown package",
+    warnDongle: "Modules unknown",
+    paketUnbekanntText: "This package is in no price list, so add-on modules are not charged separately.",
+    ohneDongleText: "No dongle is linked to this contract, so add-on modules are missing.",
+    ueberfaellig: "overdue",
+    angepasst: "adjusted",
+    preisliste: (jahr) => `Price list ${jahr}`,
+    entfaelltStatus: (grund) => `Not charged: contract is “${grund}”.`,
+    abgerechnetAm: (datum) => `Billed on ${datum} – prices frozen.`,
+    rabattZeile: (prozent) => `Discount ${prozent} %`,
+    netto: "Net",
+    mwst: (prozent) => `VAT ${prozent} %`,
+    brutto: "Gross",
+    keineMwst: "No VAT rate is stored for subresellers, so amounts are net only.",
+    rabattFeld: "Discount %",
+    alsGeprueft: "Mark as checked",
+    alsAbgerechnet: "Mark as billed",
+    nichtBerechnen: "Do not charge",
+    zurueckAufOffen: "Reopen",
+    bestaetigeAbrechnen: (betrag, empfaenger) => `Mark ${betrag} net to ${empfaenger} as billed? This freezes the prices.`,
+    bestaetigeOhnePreis: "Note: at least one item has no price and counts as €0.",
+    bestaetigeZurueck: "Reopen this billed item? Frozen prices are discarded and recalculated.",
+    fehlerSpeichern: "Saving failed.",
+    testHinweis: (n) => `Test licenses in this period that are not charged: ${n}`,
+    produktlinie: "Product line",
+    jahr: "Year",
+    neuesJahr: (neu, alt) => `Create ${neu} list from ${alt}`,
+    bestaetigeNeuesJahr: (neu, alt) => `Create the ${neu} price list as a copy of ${alt}? It applies to renewals due in ${neu}.`,
+    aufschlag: (linie) => `Markup on RRP for ${linie}`,
+    aufschlagHinweis: "Negative = reduction. Fixed prices under “My price” stay unchanged.",
+    jaehrlich: "Yearly prices from year 2 (renewal).",
+    pakete: "Packages",
+    zusatzmodule: "Add-on modules",
+    keinePreisliste: "No price list yet.",
+    ohnePreisTitel: "Without list price",
+    ohnePreisText: "Occurs on due licenses but is in no price list and currently counts as €0.",
+    preisAnlegen: "Add price",
+    rabattTitel: "Discount per recipient",
+    rabattText: "Applies to every item for this recipient unless the item states otherwise.",
+    empfaengerWaehlen: "Add recipient …",
+    subreseller: "Subreseller",
+  },
   howTo: {
+    internTitelLizenz: "License billing (admins)",
+    internTextLizenz: "The license billing icon in the left bar shows the exocad renewals due (30 days ahead) with calculated selling price, purchase price and margin. Expand a row, check it, mark it as billed or export to Excel. Maintain prices and discounts in the “Price list & discounts” tab; the detailed guide is at the top of the page.",
     internTitel1: "Ticket overview",
     internText1: "All requests for the company at a glance. Filter using the chips at the top (Mine only, SLA breached, status, priority) and search by title, customer, number, or directly within message history.",
     internTitel2: "Editing a ticket",

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Sun, Moon, User, Settings, Building2, Receipt, Mail, Ticket as TicketIcon, BarChart2, Landmark } from "lucide-react";
+import { Sun, Moon, User, Settings, Building2, Receipt, BadgeEuro, Mail, Ticket as TicketIcon, BarChart2, Landmark } from "lucide-react";
 import { useProfil } from "./lib/useProfil";
 import { useBesuchErfassung } from "./lib/useBesuchErfassung";
 import { useTheme } from "./lib/useTheme";
@@ -17,6 +17,7 @@ import Verwaltung from "./components/Verwaltung";
 import SuperAdminUebersicht from "./components/SuperAdminUebersicht";
 import FirmenInfo from "./components/FirmenInfo";
 import Abrechnung from "./components/Abrechnung";
+import LizenzAbrechnung from "./components/LizenzAbrechnung";
 import RechnungDetail from "./components/RechnungDetail";
 import AdminPostfach from "./components/AdminPostfach";
 import Dashboard from "./components/Dashboard";
@@ -91,6 +92,7 @@ export default function App() {
   const [aktiveFirmaId, setAktiveFirmaId] = useState<string | null>(null);
   const [zeigeFirmenInfo, setZeigeFirmenInfo] = useState(false);
   const [zeigeAbrechnung, setZeigeAbrechnung] = useState(false);
+  const [zeigeLizenzAbrechnung, setZeigeLizenzAbrechnung] = useState(false);
   const [zeigePostfach, setZeigePostfach] = useState(false);
   const [zeigeDashboard, setZeigeDashboard] = useState(false);
   const [zeigePlattformAbrechnung, setZeigePlattformAbrechnung] = useState(false);
@@ -139,6 +141,7 @@ export default function App() {
   function zurueckZuTickets() {
     setZeigeVerwaltung(false);
     setZeigeAbrechnung(false);
+    setZeigeLizenzAbrechnung(false);
     setRechnungDetail(null);
     setZeigePostfach(false);
     setZeigeFirmenInfo(false);
@@ -153,6 +156,7 @@ export default function App() {
   function alleZustandsResets() {
     setZeigeVerwaltung(false);
     setZeigeAbrechnung(false);
+    setZeigeLizenzAbrechnung(false);
     setRechnungDetail(null);
     setZeigePostfach(false);
     setZeigeFirmenInfo(false);
@@ -175,6 +179,7 @@ export default function App() {
     if (aktion === "neues-ticket-intern") setSofortNeuesTicket(true);
     if (aktion === "dashboard") setZeigeDashboard(true);
     if (aktion === "abrechnung") setZeigeAbrechnung(true);
+    if (aktion === "lizenzabrechnung") setZeigeLizenzAbrechnung(true);
     if (aktion === "firmeninfo") setZeigeFirmenInfo(true);
     if (aktion === "verwaltung" || aktion === "verwaltung-firma") { setZeigeVerwaltung(true); setVerwaltungsTab("firma"); }
     if (aktion === "verwaltung-team") { setZeigeVerwaltung(true); setVerwaltungsTab("team"); }
@@ -360,6 +365,7 @@ export default function App() {
             setZeigeDashboard(true);
             setZeigePlattformAbrechnung(false);
             setZeigeAbrechnung(false);
+            setZeigeLizenzAbrechnung(false);
             setZeigePostfach(false);
             setRechnungDetail(null);
             setZeigeFirmenInfo(false);
@@ -373,6 +379,7 @@ export default function App() {
         {istAdmin &&
           railItem("abrechnung", zeigeAbrechnung, "Abrechnung", <Receipt size={20} />, () => {
             setZeigeAbrechnung(true);
+            setZeigeLizenzAbrechnung(false);
             setZeigeDashboard(false);
             setZeigePlattformAbrechnung(false);
             setZeigePostfach(false);
@@ -383,6 +390,12 @@ export default function App() {
             setAusgewaehltesTicket(null);
             setZeigeNeuesTicket(false);
             setZeigeStartseite(false);
+          })}
+
+        {istAdmin && aktiveOrgId &&
+          railItem("lizenzabrechnung", zeigeLizenzAbrechnung, "Lizenzabrechnung", <BadgeEuro size={20} />, () => {
+            alleZustandsResets();
+            setZeigeLizenzAbrechnung(true);
           })}
 
         {istAdmin &&
@@ -396,6 +409,7 @@ export default function App() {
               setZeigeDashboard(false);
               setZeigePlattformAbrechnung(false);
               setZeigeAbrechnung(false);
+              setZeigeLizenzAbrechnung(false);
               setRechnungDetail(null);
               setZeigeVerwaltung(false);
               setZeigeFirmenInfo(false);
@@ -416,6 +430,7 @@ export default function App() {
               setZeigePlattformAbrechnung(true);
               setZeigeDashboard(false);
               setZeigeAbrechnung(false);
+              setZeigeLizenzAbrechnung(false);
               setZeigePostfach(false);
               setRechnungDetail(null);
               setZeigeFirmenInfo(false);
@@ -433,6 +448,7 @@ export default function App() {
             setZeigeDashboard(false);
             setZeigePlattformAbrechnung(false);
             setZeigeAbrechnung(false);
+            setZeigeLizenzAbrechnung(false);
             setZeigePostfach(false);
             setRechnungDetail(null);
             setZeigeFirmenInfo(false);
@@ -449,6 +465,7 @@ export default function App() {
             setZeigePlattformAbrechnung(false);
             setZeigePostfach(false);
             setZeigeAbrechnung(false);
+            setZeigeLizenzAbrechnung(false);
             setRechnungDetail(null);
             setZeigeVerwaltung(false);
             setZeigeProfil(false);
@@ -466,6 +483,7 @@ export default function App() {
               setZeigeVerwaltung(false);
               setZeigePlattformAbrechnung(false);
               setZeigeAbrechnung(false);
+              setZeigeLizenzAbrechnung(false);
               setZeigePostfach(false);
               setZeigeFirmenInfo(false);
               setZeigeProfil(false);
@@ -489,6 +507,7 @@ export default function App() {
           setZeigeDashboard(false);
           setZeigePlattformAbrechnung(false);
           setZeigeAbrechnung(false);
+          setZeigeLizenzAbrechnung(false);
           setZeigePostfach(false);
           setRechnungDetail(null);
           setZeigeFirmenInfo(false);
@@ -522,6 +541,7 @@ export default function App() {
           <Changelog />
           <HowTo
             istIntern={istIntern}
+            istAdmin={istAdmin}
             autoOeffnen={!profil.howto_gesehen}
             onGesehen={() => {
               howToAlsGesehenMarkieren(profil.id);
@@ -556,7 +576,7 @@ export default function App() {
         </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 py-6 lg:px-8">
-        {zeigeStartseite && !ausgewaehltesTicket && !zeigeNeuesTicket && !zeigeVerwaltung && !zeigeAbrechnung && !zeigeFirmenInfo && !zeigePostfach && !zeigeDashboard && !zeigePlattformAbrechnung && !zeigeProfil ? (
+        {zeigeStartseite && !ausgewaehltesTicket && !zeigeNeuesTicket && !zeigeVerwaltung && !zeigeAbrechnung && !zeigeLizenzAbrechnung && !zeigeFirmenInfo && !zeigePostfach && !zeigeDashboard && !zeigePlattformAbrechnung && !zeigeProfil ? (
           <Startseite
             name={profil.name}
             rolle={effektiveRolle}
@@ -604,6 +624,16 @@ export default function App() {
               ← Zurück
             </button>
             <AdminPostfach rolle={effektiveRolle} organisationId={aktiveOrgId} />
+          </>
+        ) : zeigeLizenzAbrechnung && istAdmin && aktiveOrgId ? (
+          <>
+            <button
+              onClick={() => { setZeigeLizenzAbrechnung(false); setZeigeStartseite(true); }}
+              className="text-sm text-[var(--text-soft)] hover:text-[var(--text-strong)]"
+            >
+              ← Zurück
+            </button>
+            <LizenzAbrechnung key={aktiveOrgId} organisationId={aktiveOrgId} />
           </>
         ) : zeigeAbrechnung ? (
           rechnungDetail ? (

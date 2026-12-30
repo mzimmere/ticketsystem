@@ -5,7 +5,7 @@
 
 import { downloadBlob } from "./kundenExport";
 
-type Zelle = string | Date | null;
+type Zelle = string | number | Date | null;
 
 export interface LizenzExportTexte {
   blatt: string;
@@ -46,6 +46,7 @@ export async function lizenzListeExportieren(texte: LizenzExportTexte, zeilen: Z
   zeilen.forEach((z, r) => {
     z.forEach((w, i) => {
       if (w instanceof Date) ws.getRow(r + 2).getCell(i + 1).numFmt = "dd.mm.yyyy";
+      else if (typeof w === "number") ws.getRow(r + 2).getCell(i + 1).numFmt = "#,##0.00";
     });
   });
 

@@ -79,11 +79,12 @@ function InstallHinweis() {
 
 interface HowToProps {
   istIntern: boolean;
+  istAdmin: boolean;
   autoOeffnen: boolean;
   onGesehen: () => void;
 }
 
-export default function HowTo({ istIntern, autoOeffnen, onGesehen }: HowToProps) {
+export default function HowTo({ istIntern, istAdmin, autoOeffnen, onGesehen }: HowToProps) {
   const { sprache } = useSprache();
   const txt = texte(sprache).howTo;
   const [offen, setOffen] = useState(autoOeffnen);
@@ -94,6 +95,7 @@ export default function HowTo({ istIntern, autoOeffnen, onGesehen }: HowToProps)
     { titel: txt.internTitel4, text: txt.internText4 },
     { titel: txt.internTitel5, text: txt.internText5 },
     { titel: txt.internTitel6, text: txt.internText6 },
+    ...(istAdmin ? [{ titel: txt.internTitelLizenz, text: txt.internTextLizenz }] : []),
   ];
   const kundeSchritte: HowToSchritt[] = [
     { titel: txt.kundeTitel1, text: txt.kundeText1 },

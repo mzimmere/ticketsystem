@@ -1,0 +1,279 @@
+import { useState } from "react";
+import { supabase } from "../lib/supabaseClient";
+import { useSprache } from "../lib/SpracheContext";
+import { texte } from "../lib/uebersetzungen";
+import {
+  centAusEingabe, formatEuro, listenVk, LINIEN, LINIEN_NAMEN,
+  type Aufschlaege, type Linie, type Modell, type Preis,
+} from "../lib/lizenzPreise";
+
+export interface FehlenderPreis {
+  linie: Linie;
+  lizenzmodell: Modell;
+  art: "paket" | "modul";
+  schluessel: string;
+}
+
+interface Props {
+  organisationId: string;
+  preise: Preis[];
+  aufschlaege: Aufschlaege;
+  rabatte: Record<string, number>;
+  fehlend: FehlenderPreis[];
+  empfaenger: { id: string; name: string; art: "kunde" | "subreseller" }[];
+  onGeaendert: () => Promise<void>;
+}
+
+const alsText = (cent: number) => (cent / 100).toFixed(2).replace(".", ",");
+
+// Prozentfeld: "" -> null, ungueltig -> undefined
+function prozentAusEingabe(text: string, min: number, max: number): number | null | undefined {
+  const roh = text.trim().replace(",", ".");
+  if (roh === "") return null;
+  const zahl = Number(roh);
+  return Number.isFinite(zahl) && zahl >= min && zahl <= max ? zahl : undefined;
+}
+
+export default function LizenzPreisliste({ organisationId, preise, aufschlaege, rabatte, fehlend, empfaenger, onGeaendert }: Props) {
+  const { sprache } = useSprache();
+  const txt = texte(sprache).lizenzAbrechnung;
+  const jahre = [...new Set(preise.map((p) => p.jahr))].sort((a, b) => b - a);
+  const [jahrWahl, setJahr] = useState<number | null>(null);
+  const jahr = jahrWahl ?? jahre[0] ?? new Date().getFullYear();
+  const [linie, setLinie] = useState<Linie>("dentalcad");
+  const [modellWahl, setModell] = useState<Modell>("perpetual");
+  const [fehler, setFehler] = useState<string | null>(null);
+  const [neuerEmpfaenger, setNeuerEmpfaenger] = useState<string[]>([]);
+
+  const modelle = (["perpetual", "flex"] as Modell[]).filter((m) =>
+    preise.some((p) => p.jahr === jahr && p.linie === linie && p.lizenzmodell === m),
+  );
+  const modell = modelle.includes(modellWahl) ? modellWahl : modelle[0] ?? "flex";
+  const zeilen = preise.filter((p) => p.jahr === jahr && p.linie === linie && p.lizenzmodell === modell);
+
+  async function ausfuehren(aktion: PromiseLike<{ error: { message: string } | null }>) {
+    setFehler(null);
+    const { error } = await aktion;
+    if (error) setFehler(`${txt.fehlerSpeichern} ${error.message}`);
+    await onGeaendert();
+  }
+
+  function preisAendern(p: Preis, felder: Partial<Preis>) {
+    ausfuehren(supabase.from("lizenz_preise").update(felder).eq("id", p.id));
+  }
+
+  function neuesJahr() {
+    const von = jahre[0];
+    const neu = von + 1;
+    if (!window.confirm(txt.bestaetigeNeuesJahr(neu, von))) return;
+    const kopie = preise
+      .filter((p) => p.jahr === von)
+      .map((p) => ({
+        organisation_id: organisationId, jahr: neu, linie: p.linie, lizenzmodell: p.lizenzmodell, art: p.art,
+        schluessel: p.schluessel, bezeichnung: p.bezeichnung, artikel_id: p.artikel_id,
+        ek_cent: p.ek_cent, uvp_cent: p.uvp_cent, vk_cent: p.vk_cent,
+      }));
+    ausfuehren(supabase.from("lizenz_preise").insert(kopie));
+    setJahr(neu);
+  }
+
+  function preisAnlegen(f: FehlenderPreis) {
+    ausfuehren(supabase.from("lizenz_preise").insert({
+      organisation_id: organisationId, jahr, ...f, bezeichnung: f.schluessel, ek_cent: 0, uvp_cent: 0,
+    }));
+    setLinie(f.linie);
+    setModell(f.lizenzmodell);
+  }
+
+  const mitRabatt = empfaenger.filter(
+    (e) => e.art === "subreseller" || rabatte[e.id] !== undefined || neuerEmpfaenger.includes(e.id),
+  );
+  const ohneRabatt = empfaenger
+    .filter((e) => !mitRabatt.includes(e))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const feld = "rounded-lg border border-[var(--border-input)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-strong)]";
+  const karte = "rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-4";
+
+  return (
+    <div className="space-y-4">
+      {fehler && <p className="text-xs text-[var(--badge-kritisch-text)]">{fehler}</p>}
+
+      <div className={`${karte} space-y-3`}>
+        <div className="flex flex-wrap items-center gap-2">
+          <select value={linie} onChange={(e) => setLinie(e.target.value as Linie)} className={feld} aria-label={txt.produktlinie}>
+            {LINIEN.map((l) => <option key={l} value={l}>{LINIEN_NAMEN[l]}</option>)}
+          </select>
+          <select value={modell} onChange={(e) => setModell(e.target.value as Modell)} className={feld} aria-label={txt.spalteModell}>
+            {(modelle.length ? modelle : (["flex"] as Modell[])).map((m) => <option key={m} value={m}>{m === "flex" ? "Flex" : "Perpetual"}</option>)}
+          </select>
+          {jahre.length > 0 && (
+            <select value={jahr} onChange={(e) => setJahr(Number(e.target.value))} className={feld} aria-label={txt.jahr}>
+              {jahre.map((j) => <option key={j} value={j}>{txt.preisliste(j)}</option>)}
+            </select>
+          )}
+          {jahre.length > 0 && (
+            <button onClick={neuesJahr} className={`${feld} ml-auto hover:bg-[var(--bg-muted)]`}>{txt.neuesJahr(jahre[0] + 1, jahre[0])}</button>
+          )}
+        </div>
+
+        <label className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-soft)]">
+          {txt.aufschlag(LINIEN_NAMEN[linie])}
+          <input
+            key={`${linie}|${aufschlaege[linie] ?? 0}`}
+            defaultValue={aufschlaege[linie] ?? 0}
+            inputMode="decimal"
+            onBlur={(e) => {
+              const neu = prozentAusEingabe(e.target.value, -100, 1000);
+              if (neu === undefined) { e.target.value = String(aufschlaege[linie] ?? 0); return; }
+              if ((neu ?? 0) === (aufschlaege[linie] ?? 0)) return;
+              ausfuehren(supabase.from("lizenz_preis_aufschlaege").upsert(
+                { organisation_id: organisationId, linie, prozent: neu ?? 0 },
+                { onConflict: "organisation_id,linie" },
+              ));
+            }}
+            className={`${feld} w-20 text-right`}
+          />
+          %
+          <span className="text-[var(--text-faint)]">{txt.aufschlagHinweis}</span>
+        </label>
+
+        {zeilen.length === 0 ? (
+          <p className="text-sm text-[var(--text-faint)]">{txt.keinePreisliste}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <p className="mb-1 text-xs text-[var(--text-faint)]">{txt.jaehrlich}</p>
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-left text-[var(--text-faint)]">
+                  <th className="py-1 pr-3 font-normal">{txt.spalteArtikel}</th>
+                  <th className="px-2 py-1 text-right font-normal">{txt.spalteEk}</th>
+                  <th className="px-2 py-1 text-right font-normal">{txt.spalteUvp}</th>
+                  <th className="px-2 py-1 text-right font-normal">{txt.spalteMeinVk}</th>
+                  <th className="py-1 pl-2 text-right font-normal">{txt.spalteMarge}</th>
+                </tr>
+              </thead>
+              <tbody className="text-[var(--text-strong)]">
+                {(["paket", "modul"] as const).map((art) => {
+                  const gruppe = zeilen
+                    .filter((p) => p.art === art)
+                    .sort((a, b) => (a.artikel_id ?? "~").localeCompare(b.artikel_id ?? "~", undefined, { numeric: true }));
+                  if (gruppe.length === 0) return null;
+                  return [
+                    <tr key={art}>
+                      <td colSpan={5} className="pb-1 pt-3 font-medium text-[var(--text-soft)]">{art === "paket" ? txt.pakete : txt.zusatzmodule}</td>
+                    </tr>,
+                    ...gruppe.map((p) => {
+                      const vk = listenVk(p, aufschlaege);
+                      return (
+                        <tr key={p.id} className="border-t border-[var(--border)]">
+                          <td className="py-1.5 pr-3">
+                            {p.bezeichnung}
+                            {p.artikel_id && <span className="ml-2 text-[var(--text-faint)]">{p.artikel_id}</span>}
+                          </td>
+                          {(["ek_cent", "uvp_cent"] as const).map((spalte) => (
+                            <td key={spalte} className="px-2 text-right">
+                              <input
+                                key={`${p.id}|${p[spalte]}`}
+                                defaultValue={alsText(p[spalte])}
+                                inputMode="decimal"
+                                aria-label={`${spalte === "ek_cent" ? txt.spalteEk : txt.spalteUvp} ${p.bezeichnung}`}
+                                onBlur={(e) => {
+                                  const neu = centAusEingabe(e.target.value);
+                                  if (neu === null) { e.target.value = alsText(p[spalte]); return; }
+                                  if (neu !== p[spalte]) preisAendern(p, { [spalte]: neu });
+                                }}
+                                className={`${feld} w-24 !px-2 !py-1 text-right`}
+                              />
+                            </td>
+                          ))}
+                          <td className="px-2 text-right">
+                            <input
+                              key={`${p.id}|${p.vk_cent}|${vk}`}
+                              defaultValue={p.vk_cent === null ? "" : alsText(p.vk_cent)}
+                              placeholder={alsText(vk)}
+                              inputMode="decimal"
+                              aria-label={`${txt.spalteMeinVk} ${p.bezeichnung}`}
+                              onBlur={(e) => {
+                                const neu = centAusEingabe(e.target.value);
+                                if (e.target.value.trim() !== "" && neu === null) { e.target.value = ""; return; }
+                                if (neu !== p.vk_cent) preisAendern(p, { vk_cent: neu });
+                              }}
+                              className={`${feld} w-24 !px-2 !py-1 text-right`}
+                            />
+                          </td>
+                          <td className="whitespace-nowrap pl-2 text-right text-[var(--text-soft)]">{formatEuro(vk - p.ek_cent)}</td>
+                        </tr>
+                      );
+                    }),
+                  ];
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {fehlend.length > 0 && (
+        <div className={`${karte} space-y-2`}>
+          <p className="text-sm font-medium text-[var(--text-strong)]">{txt.ohnePreisTitel}</p>
+          <p className="text-xs text-[var(--text-soft)]">{txt.ohnePreisText}</p>
+          {fehlend.map((f) => (
+            <div key={`${f.linie}|${f.lizenzmodell}|${f.art}|${f.schluessel}`} className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2 text-xs">
+              <span className="min-w-0 truncate text-[var(--text-strong)]">
+                {f.schluessel}
+                <span className="ml-2 text-[var(--text-faint)]">{LINIEN_NAMEN[f.linie]} · {f.lizenzmodell === "flex" ? "Flex" : "Perpetual"}</span>
+              </span>
+              <button onClick={() => preisAnlegen(f)} className={`${feld} shrink-0 hover:bg-[var(--bg-muted)]`}>{txt.preisAnlegen}</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className={`${karte} space-y-2`}>
+        <p className="text-sm font-medium text-[var(--text-strong)]">{txt.rabattTitel}</p>
+        <p className="text-xs text-[var(--text-soft)]">{txt.rabattText}</p>
+        {mitRabatt.map((e) => (
+          <div key={e.id} className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2 text-xs">
+            <span className="min-w-0 truncate text-[var(--text-strong)]">
+              {e.name}
+              {e.art === "subreseller" && <span className="ml-2 text-[var(--text-faint)]">{txt.subreseller}</span>}
+            </span>
+            <span className="flex shrink-0 items-center gap-1 text-[var(--text-soft)]">
+              <input
+                key={`${e.id}|${rabatte[e.id] ?? ""}`}
+                defaultValue={rabatte[e.id] ?? ""}
+                placeholder="0"
+                inputMode="decimal"
+                aria-label={`${txt.rabattFeld} ${e.name}`}
+                onBlur={(ev) => {
+                  const neu = prozentAusEingabe(ev.target.value, 0, 100);
+                  if (neu === undefined) { ev.target.value = String(rabatte[e.id] ?? ""); return; }
+                  if (neu === (rabatte[e.id] ?? null)) return;
+                  ausfuehren(neu === null
+                    ? supabase.from("lizenz_rabatte").delete().eq("organisation_id", organisationId).eq("empfaenger_id", e.id)
+                    : supabase.from("lizenz_rabatte").upsert(
+                      { organisation_id: organisationId, empfaenger_id: e.id, prozent: neu },
+                      { onConflict: "organisation_id,empfaenger_id" },
+                    ));
+                }}
+                className={`${feld} w-20 text-right`}
+              />
+              %
+            </span>
+          </div>
+        ))}
+        {ohneRabatt.length > 0 && (
+          <select
+            value=""
+            onChange={(e) => e.target.value && setNeuerEmpfaenger((l) => [...l, e.target.value])}
+            className={`${feld} max-w-full`}
+          >
+            <option value="">{txt.empfaengerWaehlen}</option>
+            {ohneRabatt.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+          </select>
+        )}
+      </div>
+    </div>
+  );
+}

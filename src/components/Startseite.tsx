@@ -433,6 +433,15 @@ export default function Startseite({
             )}
             {organisationId && (
               <AktionsButton
+                icon="🔑"
+                iconBg="rgba(14,165,233,0.15)"
+                label={t.lizenzAbrechnung}
+                sub={t.lizenzAbrechnungSub}
+                onClick={() => onAktion("lizenzabrechnung")}
+              />
+            )}
+            {organisationId && (
+              <AktionsButton
                 icon="👤"
                 iconBg="rgba(99,102,241,0.15)"
                 label={t.team}
