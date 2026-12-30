@@ -8,6 +8,7 @@ export interface ChangelogEintrag {
  * anhand der Listenlänge hoch – kein manuelles Nummerieren nötig.
  */
 export const changelog: ChangelogEintrag[] = [
+  { datum: "2026-12-30", titel: "Lizenzabrechnung: DICOM Viewer ist bei exoplan enthalten, Testmodule (Trial) werden nicht berechnet" },
   { datum: "2026-12-30", titel: "Lizenzabrechnung: Unter „Ohne Listenpreis“ steht jetzt dabei, in welcher Preisliste der Preis fehlt" },
   { datum: "2026-12-30", titel: "Lizenzabrechnung: Preislisten haben jetzt ein frei wählbares „Gültig ab“-Datum je Produktlinie, auch mehrere Listen im selben Jahr" },
   { datum: "2026-12-30", titel: "Lizenzabrechnung: einzelne Vorgänge als PDF mit Logo, Anschrift und rechtlichen Angaben (Verwaltung → Firma → Briefkopf); Anschrift für Subreseller; Preisliste als Excel exportieren; kein deutscher MwSt.-Ausweis bei ausländischen Kunden mit USt-IdNr." },

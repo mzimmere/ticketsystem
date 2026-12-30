@@ -95,8 +95,8 @@ const PAKET_INHALT: Record<string, string[]> = {
     "BiteSplint", "DICOMViewer", "SmileCreatorModule", "Zebris",
   ],
   chairsidedb: [],
-  "exoplan core version": ["TruSmile"],
-  "exoplan w. guide creator": ["TruSmile", "SurgicalGuideCreatorModule"],
+  "exoplan core version": ["TruSmile", "DICOMViewer"],
+  "exoplan w. guide creator": ["TruSmile", "DICOMViewer", "SurgicalGuideCreatorModule"],
 };
 
 // Technische Bestandteile anderer Module bzw. der Grundlizenz - nie eine
@@ -168,7 +168,8 @@ export function berechne(eingabe: {
   // Bei unbekanntem Paket ist nicht bekannt, was enthalten ist - dann keine
   // Module einzeln berechnen, sondern warnen.
   if (inhalt) {
-    let zusatz = eingabe.module.filter((m) => !inhalt.includes(m) && !IMMER_INKLUSIVE.includes(m));
+    // Testversionen (z.B. "..._Trial30") werden nicht berechnet.
+    let zusatz = eingabe.module.filter((m) => !inhalt.includes(m) && !IMMER_INKLUSIVE.includes(m) && !/_trial\d*$/i.test(m));
     // "Nesting" enthaelt "InCAD Nesting".
     if (zusatz.includes("NestingModule") || inhalt.includes("NestingModule")) {
       zusatz = zusatz.filter((m) => m !== "NestingInCADOnlyModule");
