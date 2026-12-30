@@ -8,6 +8,7 @@ export interface ChangelogEintrag {
  * anhand der Listenlänge hoch – kein manuelles Nummerieren nötig.
  */
 export const changelog: ChangelogEintrag[] = [
+  { datum: "2026-12-30", titel: "Sicherheit: Zugriffsrechte einiger Datenbankfunktionen verschärft; die Suche in „Meine Tickets“ berücksichtigt nur noch Nachrichten, die der Kunde auch sehen kann" },
   { datum: "2026-12-30", titel: "Neuer Menüpunkt „Lizenzabrechnung“ (nur Admins): zeigt 30 Tage vor Vertragsende die fälligen exocad-Renewals mit Paket, Zusatzmodulen, Verkaufspreis, Einkaufspreis und Marge. Rechnungsempfänger ist der Subreseller, falls der Kunde einen hat. Positionen lassen sich prüfen, als abgerechnet markieren (Preise werden eingefroren) und als Excel exportieren. Preisliste 2026 mit Aufschlag je Produktlinie, festen Preisen und Rabatt je Empfänger; Anleitung auf der Seite und im „?“-Dialog" },
   { datum: "2026-12-29", titel: "Dongles & Lizenzen neu aufgebaut: statt zwei langer Listen jetzt eine Tabelle mit einer Zeile je Dongle (Kunde, Paket, Vertragsende, Status, Renewal), einer gemeinsamen Filterleiste und einem Excel-Export. Ein Klick auf die Zeile zeigt Verträge, Module und Tickets; Kunde ändern gilt dort für Dongle und Vertrag gemeinsam. Weicht der Kunde am Dongle vom Kunden am Vertrag ab, ist die Zeile markiert und filterbar" },
   { datum: "2026-12-29", titel: "Dongles & Lizenzen: „Alle Dongles“ und „Alle Lizenzverträge“ haben einen Excel-Knopf, der genau das gefilterte Ergebnis exportiert – mit Dongle-Nummer, Kunde, Paket bzw. Produkt, Modulen, Status und Vertragsende" },

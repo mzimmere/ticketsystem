@@ -3965,3 +3965,47 @@ drop trigger if exists lizenz_vertraege_renewal_sichern_trigger on lizenz_vertra
 create trigger lizenz_vertraege_renewal_sichern_trigger
   after update of vertrag_ende on lizenz_vertraege
   for each row execute function lizenz_vertraege_renewal_sichern();
+
+-- ============================================================
+-- 93. Rechte der SECURITY-DEFINER-Funktionen verschaerft. Postgres gibt
+-- neuen Funktionen standardmaessig EXECUTE fuer PUBLIC, sie sind damit ohne
+-- Anmeldung per /rest/v1/rpc aufrufbar. Bei neuen Funktionen dieser Art also
+-- immer "revoke execute ... from public, anon" und intern die Berechtigung
+-- pruefen.
+-- ============================================================
+create or replace function get_team_mit_email(p_organisation_id uuid)
+ returns table(id uuid, mitgliedschaft_id uuid, email text, name text, vorname text, nachname text, avatar_url text, telefonnummer text, rolle text, verfuegbarkeit text, deaktiviert boolean)
+ language sql security definer set search_path to 'public', 'auth'
+as $f$
+  select p.id, m.id, u.email, p.name, p.vorname, p.nachname, p.avatar_url, p.telefonnummer, m.rolle::text, p.verfuegbarkeit::text, m.deaktiviert
+  from firmen_mitgliedschaften m
+  join profiles p on p.id = m.profil_id
+  join auth.users u on u.id = p.id
+  where m.organisation_id = p_organisation_id
+    and (coalesce(current_user_rolle() = 'super_admin', false)
+         or p_organisation_id = current_user_org()
+         or ist_firmenmitglied(p_organisation_id))
+  order by m.rolle, p.name;
+$f$;
+
+-- ohne interne Notizen, sonst liesse sich deren Inhalt per Suche erraten
+create or replace function meine_ticket_ids_mit_nachricht(p_begriff text)
+ returns setof uuid language sql stable security definer set search_path to 'public'
+as $f$
+  select distinct t.id from tickets t join ticket_nachrichten n on n.ticket_id = t.id
+  where t.kunde_id = auth.uid() and n.quelle <> 'intern'
+    and n.inhalt_tsv @@ websearch_to_tsquery('german', p_begriff);
+$f$;
+
+-- laeuft mit den Rechten des Aufrufers (RLS auf tickets greift)
+alter function tickets_uebertragen(uuid, uuid) security invoker;
+
+revoke execute on function get_team_mit_email(uuid), tickets_uebertragen(uuid, uuid),
+  meine_ticket_ids_mit_nachricht(text), ticket_ids_mit_nachricht(uuid, text),
+  get_kunde_email(uuid), kunden_zusammenfuehren(uuid, uuid) from public, anon;
+grant execute on function get_team_mit_email(uuid), tickets_uebertragen(uuid, uuid),
+  meine_ticket_ids_mit_nachricht(text), ticket_ids_mit_nachricht(uuid, text),
+  get_kunde_email(uuid), kunden_zusammenfuehren(uuid, uuid) to authenticated, service_role;
+
+revoke execute on function get_kunde_id_by_email(uuid, text), customizer_usage_report(integer) from public, anon, authenticated;
+grant execute on function get_kunde_id_by_email(uuid, text), customizer_usage_report(integer) to service_role;
