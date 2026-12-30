@@ -73,6 +73,7 @@ const ULTIMATE = [
   ...IMPLANT, "ModelCreatorModule", "SmileCreatorModule", "Zebris", "PartialCAD",
   "FullDentureModule", "BiteSplint", "ProstheticToothLibraryInspira",
 ];
+const CAD_PRINT = [...ADVANCED, "ModelCreatorModule", "SmileCreatorModule", "BiteSplint"];
 const SINGLE_VISIT = ["ArticulatorModule", "TruSmile", "ToothLibraryZRS", "NestingInCADOnlyModule"];
 
 // Welche Module im Paket stecken und deshalb nicht einzeln berechnet werden
@@ -82,6 +83,9 @@ const PAKET_INHALT: Record<string, string[]> = {
   "dentalcad advanced bundle": ADVANCED,
   "dentalcad implant bundle": IMPLANT,
   "dentalcad ultimate bundle": ULTIMATE,
+  // neu in der Preisliste ab 2027
+  "dentalcad cad & print bundle": CAD_PRINT,
+  "dentalcad cad and print bundle": CAD_PRINT,
   dentaldb: [],
   "chairsidecad core version": [],
   "chairsidecad single visit bundle": SINGLE_VISIT,
