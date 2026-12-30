@@ -315,7 +315,7 @@ export default function LizenzPreisliste({ organisationId, preise, aufschlaege, 
             <div key={`${f.linie}|${f.lizenzmodell}|${f.art}|${f.schluessel}`} className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2 text-xs">
               <span className="min-w-0 truncate text-[var(--text-strong)]">
                 {f.schluessel}
-                <span className="ml-2 text-[var(--text-faint)]">{LINIEN_NAMEN[f.linie]} · {f.lizenzmodell === "flex" ? "Flex" : "Perpetual"}</span>
+                <span className="ml-2 text-[var(--text-faint)]">{LINIEN_NAMEN[f.linie]} · {f.lizenzmodell === "flex" ? "Flex" : "Perpetual"}{f.gueltig_ab && ` · ${txt.preisliste(formatDatum(f.gueltig_ab))}`}</span>
               </span>
               <button onClick={() => preisAnlegen(f)} className={`${feld} shrink-0 hover:bg-[var(--bg-muted)]`}>{txt.preisAnlegen}</button>
             </div>
